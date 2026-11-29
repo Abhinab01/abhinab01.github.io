@@ -260,10 +260,11 @@
     <!-- Auto-Sync Bot Status & Pending Review Panel -->
     <section id="syncStatusPanel" class="panel" style="display: none;">
       <div class="row">
-        <span class="pill pill-accent">Auto-Sync Bot</span>
+        <span id="syncBotPill" class="pill pill-accent">Auto-Sync Bot</span>
         <span id="syncSummaryText" class="subtitle">Last checked: —</span>
       </div>
       <div id="pendingReviewList" style="margin-top: 10px; display: none;"></div>
+      <div id="syncErrorsContainer" style="margin-top: 10px; display: none;"></div>
     </section>
 
     <!-- Exam Cards -->
@@ -713,16 +714,25 @@
           if (!res.ok) return;
           const log = await res.json();
           const panel = el('syncStatusPanel');
+          const pill = el('syncBotPill');
           const summary = el('syncSummaryText');
           const list = el('pendingReviewList');
+          const errorsBox = el('syncErrorsContainer');
 
           const autoCount = Array.isArray(log.auto_updated) ? log.auto_updated.length : 0;
+          const rolledCount = Array.isArray(log.rolled_over) ? log.rolled_over.length : 0;
           const pending = Array.isArray(log.pending_review) ? log.pending_review : [];
+          const errList = Array.isArray(log.errors) ? log.errors : [];
           const lastChecked = log.last_run_utc
             ? String(log.last_run_utc).replace('T', ' ').replace(/\.\d+Z$/, ' UTC')
             : '—';
 
-          summary.textContent = `Last checked: ${lastChecked} • ${autoCount} auto-updated • ${pending.length} pending review`;
+          summary.textContent = `Last checked: ${lastChecked} · ${autoCount} auto-updated · ${rolledCount} rolled over · ${pending.length} pending review · ${errList.length} source error(s)`;
+          if (pill) {
+            pill.className = errList.length > 0
+              ? 'pill pill-danger'
+              : (pending.length > 0 ? 'pill pill-warn' : 'pill pill-accent');
+          }
           panel.style.display = 'block';
 
           if (pending.length > 0) {
@@ -761,6 +771,34 @@
             }
           } else {
             list.style.display = 'none';
+          }
+
+          if (errorsBox) {
+            if (errList.length > 0) {
+              const rowsHtml = errList.map((err) => `
+                <div class="row" style="padding: 8px 10px; border-radius: 8px; border: 1px solid var(--danger); background: rgba(239, 68, 68, 0.08); justify-content: space-between;">
+                  <div class="row" style="gap: 8px;">
+                    <span class="exam-key">${escapeAttr(err.examKey || 'UNKNOWN')}</span>
+                    <span class="pill pill-danger">${escapeAttr(err.error || 'Error')}</span>
+                  </div>
+                  ${err.url ? `<a href="${escapeAttr(err.url)}" target="_blank" rel="noopener" style="font-size: 0.78rem; word-break: break-all;">${escapeAttr(err.url)}</a>` : ''}
+                </div>
+              `).join('');
+              errorsBox.innerHTML = `
+                <details>
+                  <summary style="cursor: pointer; font-size: 0.84rem; font-weight: 700; color: var(--danger);">
+                    ${errList.length} Source Error(s) Detected
+                  </summary>
+                  <div style="display: grid; gap: 6px; margin-top: 8px;">
+                    ${rowsHtml}
+                  </div>
+                </details>
+              `;
+              errorsBox.style.display = 'block';
+            } else {
+              errorsBox.innerHTML = '';
+              errorsBox.style.display = 'none';
+            }
           }
         } catch (_) {}
       }

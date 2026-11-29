@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -7,6 +9,12 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const SCHEDULE_PATH = path.join(ROOT_DIR, 'ota', 'exam_schedule.json');
 const SOURCES_PATH = path.join(__dirname, 'exam_sources.json');
 const SYNC_LOG_PATH = path.join(ROOT_DIR, 'ota', 'sync_log.json');
+
+const REQUEST_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,application/pdf,*/*;q=0.8',
+  'Accept-Language': 'en-IN,en-US;q=0.9,en;q=0.8',
+};
 
 const MONTHS = {
   jan: 1, january: 1,
@@ -30,7 +38,8 @@ const POSITIVE_DATE_CUES = [
 ];
 
 const NEGATIVE_KEYWORDS = [
-  'apply', 'application', 'registration', 'last date', 'closing date',
+  'apply', 'application', 'registration', 'last date', 'last date for',
+  'closing date', 'notification date', 'date of notification',
   'apply online', 'fee payment', 'admit card', 'call letter',
   'result', 'scorecard', 'cut off', 'cutoff', 'interview',
   'mains', 'phase-ii', 'phase ii', 'phase 2', 'tier-ii', 'tier ii', 'tier 2',
@@ -61,6 +70,28 @@ export function formatIsoDate(year, month, day) {
     return null;
   }
   return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+export function formatUtcIsoDate(nowDate = new Date()) {
+  return formatIsoDate(
+    nowDate.getUTCFullYear(),
+    nowDate.getUTCMonth() + 1,
+    nowDate.getUTCDate(),
+  );
+}
+
+export function addDaysIso(isoDate, days) {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const next = new Date(Date.UTC(y, m - 1, d) + days * 86400000);
+  return formatUtcIsoDate(next);
+}
+
+export function rollExpiredLabel(label, expiredYear, promotedYear) {
+  const text = String(label || '');
+  if (!expiredYear || !promotedYear || expiredYear === promotedYear) return text;
+  const escaped = expiredYear.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp(`\\b${escaped}\\b`, 'g'), promotedYear);
 }
 
 export function isDateInValidWindow(isoDate, nowDate = new Date()) {
@@ -122,12 +153,28 @@ export function evaluateCandidatesFromText({
   sourceType = 'official',
   includePatterns = [],
   excludePatterns = [],
+  dateBeforeRegex = null,
+  dateAfterRegex = null,
   nowDate = new Date(),
 }) {
   const candidates = parseDatesFromText(text, nowDate);
   const scored = [];
+  const beforeRe = dateBeforeRegex ? new RegExp(dateBeforeRegex, 'i') : null;
+  const afterRe = dateAfterRegex ? new RegExp(dateAfterRegex, 'i') : null;
 
   for (const cand of candidates) {
+    if (beforeRe) {
+      const prefix = text.slice(Math.max(0, cand.index - 120), cand.index);
+      if (!beforeRe.test(prefix)) continue;
+    }
+    if (afterRe) {
+      const suffix = text.slice(
+        cand.index + cand.raw.length,
+        Math.min(text.length, cand.index + cand.raw.length + 80),
+      );
+      if (!afterRe.test(suffix)) continue;
+    }
+
     const start140 = Math.max(0, cand.index - 140);
     const end140 = Math.min(text.length, cand.index + cand.raw.length + 140);
     const window140 = text.slice(start140, end140);
@@ -178,20 +225,102 @@ export function nextMonotonicRevision(currentRevision, nowDate = new Date()) {
   return Math.max((Number(currentRevision) || 0) + 1, todayRev);
 }
 
-async function fetchWithTimeout(url, timeoutMs = 10000) {
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchWithTimeout(url, timeoutMs = 20000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, {
       signal: controller.signal,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml,application/pdf,*/*;q=0.8',
-      },
+      headers: REQUEST_HEADERS,
     });
   } finally {
     clearTimeout(timer);
   }
+}
+
+function nodeHttpGetWithTimeout(url, timeoutMs = 20000, redirectsLeft = 5) {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(url);
+    const transport = parsed.protocol === 'http:' ? http : https;
+    const req = transport.request(
+      parsed,
+      { method: 'GET', headers: REQUEST_HEADERS, timeout: timeoutMs },
+      (res) => {
+        const status = res.statusCode || 0;
+        const location = res.headers.location;
+        if ([301, 302, 303, 307, 308].includes(status) && location && redirectsLeft > 0) {
+          res.resume();
+          const nextUrl = new URL(location, parsed).toString();
+          nodeHttpGetWithTimeout(nextUrl, timeoutMs, redirectsLeft - 1).then(resolve, reject);
+          return;
+        }
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => {
+          const buf = Buffer.concat(chunks);
+          const headerMap = new Map(
+            Object.entries(res.headers).map(([k, v]) => [k.toLowerCase(), Array.isArray(v) ? v.join(', ') : String(v || '')]),
+          );
+          resolve({
+            ok: status >= 200 && status < 300,
+            status,
+            headers: {
+              get(name) {
+                return headerMap.get(String(name).toLowerCase()) || null;
+              },
+            },
+            async text() {
+              return buf.toString('utf8');
+            },
+            async arrayBuffer() {
+              return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+            },
+          });
+        });
+      },
+    );
+    req.on('timeout', () => {
+      req.destroy(new Error(`Request timed out after ${timeoutMs}ms`));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+async function fetchWithRetry(url, { timeoutMs = 20000, retries = 1, backoffMs = 1500 } = {}) {
+  let lastError;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetchWithTimeout(url, timeoutMs);
+      if (res.ok || (res.status !== 429 && res.status < 500) || attempt === retries) {
+        return res;
+      }
+      lastError = new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      // Some Indian govt/banking WAFs reject undici HTTP/2 ALPN with ERR_SSL_UNEXPECTED_MESSAGE;
+      // fall back to node:https HTTP/1.1 while preserving full TLS certificate verification.
+      try {
+        const res = await nodeHttpGetWithTimeout(url, timeoutMs);
+        if (res.ok || (res.status !== 429 && res.status < 500) || attempt === retries) {
+          return res;
+        }
+        lastError = new Error(`HTTP ${res.status}`);
+      } catch (fallbackErr) {
+        lastError = fallbackErr?.cause?.code
+          ? new Error(`${fallbackErr.message} (${fallbackErr.cause.code})`)
+          : fallbackErr;
+      }
+      if (attempt === retries) {
+        throw lastError || err;
+      }
+    }
+    await sleep(backoffMs);
+  }
+  throw lastError;
 }
 
 async function extractTextFromResponse(res, typeHint) {
@@ -202,8 +331,22 @@ async function extractTextFromResponse(res, typeHint) {
     const result = await extractText(buf, { mergePages: true });
     return String(result.text || '').replace(/\s+/g, ' ').trim();
   }
-  const html = await res.text();
-  return stripHtml(html);
+  const rawBody = await res.text();
+  if (typeHint === 'json' || contentType.includes('application/json')) {
+    try {
+      const parsed = JSON.parse(rawBody);
+      if (Array.isArray(parsed?.data)) {
+        return parsed.data
+          .map((item) => stripHtml(`${item.headline || item.title || ''} ${item.desc || item.content || ''}`))
+          .filter(Boolean)
+          .join('. ');
+      }
+      return stripHtml(JSON.stringify(parsed));
+    } catch {
+      return stripHtml(rawBody);
+    }
+  }
+  return stripHtml(rawBody);
 }
 
 function parseRssItems(xml) {
@@ -223,54 +366,106 @@ function parseRssItems(xml) {
   return items;
 }
 
-export async function runSync({ dryRun = false, nowDate = new Date() } = {}) {
+export function applyExpiredRollover({ examKey, currentEntry, nowDate = new Date() }) {
+  const todayIso = formatUtcIsoDate(nowDate);
+  if (
+    !currentEntry?.official_date ||
+    currentEntry.official_date >= todayIso ||
+    !currentEntry.next_cycle_date
+  ) {
+    return null;
+  }
+
+  const previousDate = currentEntry.official_date;
+  const promotedDate = currentEntry.next_cycle_date;
+  const newNextCycle = addDaysIso(promotedDate, 364);
+  const expiredYear = previousDate.slice(0, 4);
+  const promotedYear = promotedDate.slice(0, 4);
+
+  currentEntry.official_date = promotedDate;
+  currentEntry.next_cycle_date = newNextCycle;
+  currentEntry.is_confirmed = false;
+  if (typeof currentEntry.label === 'string') {
+    currentEntry.label = rollExpiredLabel(currentEntry.label, expiredYear, promotedYear);
+  }
+
+  return { examKey, from: previousDate, to: promotedDate };
+}
+
+export async function runSync({ dryRun = false, nowDate = new Date(), fetcher = fetchWithRetry } = {}) {
   const schedule = JSON.parse(fs.readFileSync(SCHEDULE_PATH, 'utf8'));
   const sources = JSON.parse(fs.readFileSync(SOURCES_PATH, 'utf8'));
 
+  const examEntries = Object.entries(schedule.exams || {});
   const autoUpdated = [];
+  const rolledOver = [];
   const pendingReview = [];
   const errors = [];
+  let healthySources = 0;
   let scheduleMutated = false;
 
-  for (const [examKey, cfg] of Object.entries(sources)) {
-    if (cfg.rolling === true) continue;
-    const currentEntry = schedule.exams?.[examKey];
-    if (!currentEntry) continue;
+  for (const [examKey, currentEntry] of examEntries) {
+    const cfg = sources[examKey];
+    if (!cfg) {
+      errors.push({ examKey, url: '', error: 'Unconfigured in exam_sources.json' });
+      const rollover = applyExpiredRollover({ examKey, currentEntry, nowDate });
+      if (rollover) {
+        rolledOver.push(rollover);
+        scheduleMutated = true;
+      }
+      continue;
+    }
+    if (cfg.rolling === true) {
+      healthySources++;
+      continue;
+    }
 
     let foundHigh = null;
     let foundMedium = null;
+    let examHasError = false;
 
-    // Step A: Official URLs
-    for (const src of cfg.official_urls || []) {
-      try {
-        const res = await fetchWithTimeout(src.url, 10000);
-        if (!res.ok) {
-          errors.push({ examKey, url: src.url, error: `HTTP ${res.status}` });
-          continue;
+    // Step A: Official URLs (skip when exam is explicitly marked rss_only)
+    if (cfg.rss_only !== true) {
+      for (const src of cfg.official_urls || []) {
+        try {
+          const res = await fetcher(src.url);
+          if (!res.ok) {
+            errors.push({ examKey, url: src.url, error: `HTTP ${res.status}` });
+            examHasError = true;
+            continue;
+          }
+          const text = await extractTextFromResponse(res, src.type);
+          if (src.type !== 'pdf' && src.type !== 'json' && src.rss_only !== true && text.length < 150) {
+            errors.push({ examKey, url: src.url, error: `Empty/JS-rendered shell (textLen=${text.length})` });
+            examHasError = true;
+            continue;
+          }
+          const cands = evaluateCandidatesFromText({
+            examKey,
+            text,
+            sourceUrl: src.url,
+            sourceType: 'official',
+            includePatterns: src.include_patterns || [],
+            excludePatterns: src.exclude_patterns || [],
+            dateBeforeRegex: src.date_before_regex || null,
+            dateAfterRegex: src.date_after_regex || null,
+            nowDate,
+          });
+          if (cands.length > 0) {
+            foundHigh = cands[0];
+            break;
+          }
+        } catch (err) {
+          errors.push({ examKey, url: src.url, error: err?.message || String(err) });
+          examHasError = true;
         }
-        const text = await extractTextFromResponse(res, src.type);
-        const cands = evaluateCandidatesFromText({
-          examKey,
-          text,
-          sourceUrl: src.url,
-          sourceType: 'official',
-          includePatterns: src.include_patterns || [],
-          excludePatterns: src.exclude_patterns || [],
-          nowDate,
-        });
-        if (cands.length > 0) {
-          foundHigh = cands[0];
-          break;
-        }
-      } catch (err) {
-        errors.push({ examKey, url: src.url, error: err.message || String(err) });
       }
     }
 
     // Step C: RSS Fallback if no high-confidence match
     if (!foundHigh && cfg.rss_fallback_query) {
       try {
-        const res = await fetchWithTimeout(cfg.rss_fallback_query, 10000);
+        const res = await fetcher(cfg.rss_fallback_query);
         if (res.ok) {
           const xml = await res.text();
           const items = parseRssItems(xml);
@@ -291,10 +486,16 @@ export async function runSync({ dryRun = false, nowDate = new Date() } = {}) {
           }
         } else {
           errors.push({ examKey, url: cfg.rss_fallback_query, error: `RSS HTTP ${res.status}` });
+          examHasError = true;
         }
       } catch (err) {
-        errors.push({ examKey, url: cfg.rss_fallback_query, error: err.message || String(err) });
+        errors.push({ examKey, url: cfg.rss_fallback_query, error: err?.message || String(err) });
+        examHasError = true;
       }
+    }
+
+    if (!examHasError) {
+      healthySources++;
     }
 
     if (foundHigh) {
@@ -312,8 +513,14 @@ export async function runSync({ dryRun = false, nowDate = new Date() } = {}) {
         currentEntry.is_confirmed = true;
         scheduleMutated = true;
       }
-    } else if (foundMedium && foundMedium.detectedDate !== currentEntry.official_date) {
-      pendingReview.push(foundMedium);
+    } else {
+      const rollover = applyExpiredRollover({ examKey, currentEntry, nowDate });
+      if (rollover) {
+        rolledOver.push(rollover);
+        scheduleMutated = true;
+      } else if (foundMedium && foundMedium.detectedDate !== currentEntry.official_date) {
+        pendingReview.push(foundMedium);
+      }
     }
   }
 
@@ -328,6 +535,9 @@ export async function runSync({ dryRun = false, nowDate = new Date() } = {}) {
   const syncLog = {
     last_run_utc: nowDate.toISOString(),
     revision: schedule.revision,
+    total_exams: examEntries.length,
+    healthy_sources: healthySources,
+    rolled_over: rolledOver,
     auto_updated: autoUpdated,
     pending_review: pendingReview,
     errors,
@@ -343,10 +553,40 @@ export async function runSync({ dryRun = false, nowDate = new Date() } = {}) {
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const dryRun = process.argv.includes('--dry-run');
-  const { syncLog, scheduleMutated } = await runSync({ dryRun });
+  const asOfFlag = process.argv.find((arg) => arg.startsWith('--as-of='));
+  let nowDate = new Date();
+  if (asOfFlag) {
+    if (!dryRun) {
+      console.error('Error: --as-of=YYYY-MM-DD may only be used with --dry-run.');
+      process.exit(1);
+    }
+    const asOfDate = asOfFlag.slice('--as-of='.length).trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(asOfDate) || Number.isNaN(Date.parse(`${asOfDate}T00:00:00Z`))) {
+      console.error(`Error: invalid --as-of date "${asOfDate}". Expected YYYY-MM-DD.`);
+      process.exit(1);
+    }
+    nowDate = new Date(`${asOfDate}T00:00:00Z`);
+  }
+
+  const { schedule, syncLog, scheduleMutated } = await runSync({ dryRun, nowDate });
   console.log(
-    `[OTA Sync${dryRun ? ' DRY-RUN' : ''}] rev=${syncLog.revision} mutated=${scheduleMutated} auto_updated=${syncLog.auto_updated.length} pending_review=${syncLog.pending_review.length} errors=${syncLog.errors.length}`,
+    `[OTA Sync${dryRun ? ' DRY-RUN' : ''}] as_of=${formatUtcIsoDate(nowDate)} rev=${syncLog.revision} mutated=${scheduleMutated} healthy=${syncLog.healthy_sources}/${syncLog.total_exams} auto_updated=${syncLog.auto_updated.length} rolled_over=${syncLog.rolled_over.length} pending_review=${syncLog.pending_review.length} errors=${syncLog.errors.length}`,
   );
+  if (syncLog.rolled_over.length > 0) {
+    const details = syncLog.rolled_over.map((r) => ({
+      ...r,
+      next_cycle_date: schedule.exams?.[r.examKey]?.next_cycle_date,
+      is_confirmed: schedule.exams?.[r.examKey]?.is_confirmed,
+      label: schedule.exams?.[r.examKey]?.label,
+    }));
+    console.log('Rolled Over:', JSON.stringify(details, null, 2));
+  }
+  if (syncLog.auto_updated.length > 0) {
+    console.log('Auto Updated:', JSON.stringify(syncLog.auto_updated, null, 2));
+  }
+  if (syncLog.pending_review.length > 0) {
+    console.log('Pending Review:', JSON.stringify(syncLog.pending_review, null, 2));
+  }
   if (syncLog.errors.length > 0) {
     console.log('Errors/Fallbacks:', JSON.stringify(syncLog.errors, null, 2));
   }
