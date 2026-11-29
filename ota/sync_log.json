@@ -1,29 +1,19 @@
 {
-  "last_run_utc": "2026-11-29T11:24:05.207Z",
+  "last_run_utc": "2026-11-29T11:29:58.262Z",
   "revision": 2026112901,
   "total_exams": 22,
   "healthy_sources": 15,
   "rolled_over": [],
-  "auto_updated": [
-    {
-      "examKey": "CSAT",
-      "previousDate": "2027-05-30",
-      "newDate": "2027-05-23",
-      "sourceUrl": "https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf",
-      "snippet": "2.12.2026 11.04.2027 (Sunday) 1 DAY 8. C.D.S. Examination (I), 2027 9. Civil Services (Preliminary) Examination, 2027 13.01.2027 02.02.2027 23.05.2027 (Sunday) 1 DAY 10. Indian Forest Service (Preliminary) Examination, 2"
-    },
-    {
-      "examKey": "NDA",
-      "previousDate": "2027-04-18",
-      "newDate": "2027-04-11",
-      "sourceUrl": "https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf",
-      "snippet": "Days 6. CISF AC(EXE) LDCE-2027 25.11.2026 15.12.2026 14.03.2027 (Sunday) 1 DAY 7. N.D.A. & N.A. Examination (I), 2027 02.12.2026 22.12.2026 11.04.2027 (Sunday) 1 DAY 8. C.D.S. Examination (I), 2027 9. Civil Services (Pre"
-    }
-  ],
+  "auto_updated": [],
   "pending_review": [],
   "errors": [
     {
       "examKey": "SBI_PO_PRELIMS",
+      "url": "https://sbi.co.in/web/careers/current-openings",
+      "error": "AggregateError"
+    },
+    {
+      "examKey": "SBI_PO_MAINS",
       "url": "https://sbi.co.in/web/careers/current-openings",
       "error": "AggregateError"
     },
@@ -41,11 +31,6 @@
       "examKey": "NABARD_GRADE_A",
       "url": "https://www.nabard.org/careers-notices1.aspx",
       "error": "Request timed out after 20000ms"
-    },
-    {
-      "examKey": "IFSCA_GRADE_A",
-      "url": "https://news.google.com/rss/search?q=%22IFSCA+Grade+A%22+Phase+I+exam+date+site:ifsca.gov.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
-      "error": "RSS HTTP 429"
     },
     {
       "examKey": "Railways",
