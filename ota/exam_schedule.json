@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 4,
-  "updated_at": "2026-11-27T07:15:00Z",
+  "revision": 2026112901,
+  "updated_at": "2026-11-29T11:24:05.207Z",
   "exams": {
     "CAT": {
       "official_date": "2026-11-29",
@@ -137,17 +137,17 @@
       "directive": "Lock down TSD, Time & Work, Mensuration & basic Algebra."
     },
     "CSAT": {
-      "official_date": "2027-05-30",
+      "official_date": "2027-05-23",
       "next_cycle_date": "2028-05-28",
       "label": "UPSC Prelims CSAT 2027",
-      "is_confirmed": false,
+      "is_confirmed": true,
       "directive": "Focus on Number System logic, Permutations & qualifying accuracy."
     },
     "NDA": {
-      "official_date": "2027-04-18",
+      "official_date": "2027-04-11",
       "next_cycle_date": "2028-04-16",
       "label": "NDA I Mathematics 2027",
-      "is_confirmed": false,
+      "is_confirmed": true,
       "directive": "Strengthen Algebra, Progressions, Coordinate Geometry & Probability."
     },
     "Banking": {

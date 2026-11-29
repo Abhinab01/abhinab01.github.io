@@ -1,63 +1,61 @@
 {
-  "last_run_utc": "2026-11-28T11:22:19.659Z",
-  "revision": 4,
-  "auto_updated": [],
+  "last_run_utc": "2026-11-29T11:24:05.207Z",
+  "revision": 2026112901,
+  "total_exams": 22,
+  "healthy_sources": 15,
+  "rolled_over": [],
+  "auto_updated": [
+    {
+      "examKey": "CSAT",
+      "previousDate": "2027-05-30",
+      "newDate": "2027-05-23",
+      "sourceUrl": "https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf",
+      "snippet": "2.12.2026 11.04.2027 (Sunday) 1 DAY 8. C.D.S. Examination (I), 2027 9. Civil Services (Preliminary) Examination, 2027 13.01.2027 02.02.2027 23.05.2027 (Sunday) 1 DAY 10. Indian Forest Service (Preliminary) Examination, 2"
+    },
+    {
+      "examKey": "NDA",
+      "previousDate": "2027-04-18",
+      "newDate": "2027-04-11",
+      "sourceUrl": "https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf",
+      "snippet": "Days 6. CISF AC(EXE) LDCE-2027 25.11.2026 15.12.2026 14.03.2027 (Sunday) 1 DAY 7. N.D.A. & N.A. Examination (I), 2027 02.12.2026 22.12.2026 11.04.2027 (Sunday) 1 DAY 8. C.D.S. Examination (I), 2027 9. Civil Services (Pre"
+    }
+  ],
   "pending_review": [],
   "errors": [
     {
       "examKey": "SBI_PO_PRELIMS",
       "url": "https://sbi.co.in/web/careers/current-openings",
-      "error": "fetch failed"
-    },
-    {
-      "examKey": "SBI_PO_MAINS",
-      "url": "https://sbi.co.in/web/careers/current-openings",
-      "error": "fetch failed"
+      "error": "AggregateError"
     },
     {
       "examKey": "SBI_CLERK",
       "url": "https://sbi.co.in/web/careers/current-openings",
-      "error": "fetch failed"
+      "error": "AggregateError"
     },
     {
-      "examKey": "IBPS_CLERK",
-      "url": "https://www.ibps.in/index.php/crp-clerical-cadre/",
-      "error": "HTTP 404"
-    },
-    {
-      "examKey": "SEBI_GRADE_A",
-      "url": "https://www.sebi.gov.in/sebiweb/other/career.jsp",
-      "error": "HTTP 404"
+      "examKey": "REGULATORY_A_B",
+      "url": "https://www.nabard.org/careers-notices1.aspx",
+      "error": "Request timed out after 20000ms"
     },
     {
       "examKey": "NABARD_GRADE_A",
       "url": "https://www.nabard.org/careers-notices1.aspx",
-      "error": "This operation was aborted"
+      "error": "Request timed out after 20000ms"
     },
     {
-      "examKey": "REGULATORY_A_B",
-      "url": "https://www.sebi.gov.in/sebiweb/other/career.jsp",
-      "error": "HTTP 404"
-    },
-    {
-      "examKey": "REGULATORY_A_B",
-      "url": "https://www.nabard.org/careers-notices1.aspx",
-      "error": "This operation was aborted"
+      "examKey": "IFSCA_GRADE_A",
+      "url": "https://news.google.com/rss/search?q=%22IFSCA+Grade+A%22+Phase+I+exam+date+site:ifsca.gov.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
+      "error": "RSS HTTP 429"
     },
     {
       "examKey": "Railways",
-      "url": "https://www.rrbcdg.gov.in/",
-      "error": "This operation was aborted"
+      "url": "https://rrb.indianrailways.gov.in/chandigarh",
+      "error": "Request timed out after 20000ms"
     },
     {
-      "examKey": "CSAT",
-      "url": "https://upsc.gov.in/examinations/exam-calendar",
-      "error": "HTTP 404"
-    },
-    {
-      "examKey": "NDA",
-      "url": "https://upsc.gov.in/examinations/exam-calendar",
-      "error": "HTTP 404"
+      "examKey": "Banking",
+      "url": "https://sbi.co.in/web/careers/current-openings",
+      "error": "AggregateError"
     }
   ]
 }
