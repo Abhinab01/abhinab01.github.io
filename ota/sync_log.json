@@ -1,46 +1,10 @@
 {
-  "last_run_utc": "2026-11-29T11:29:58.262Z",
+  "last_run_utc": "2026-11-29T11:38:12.452Z",
   "revision": 2026112901,
   "total_exams": 22,
-  "healthy_sources": 15,
+  "healthy_sources": 22,
   "rolled_over": [],
   "auto_updated": [],
   "pending_review": [],
-  "errors": [
-    {
-      "examKey": "SBI_PO_PRELIMS",
-      "url": "https://sbi.co.in/web/careers/current-openings",
-      "error": "AggregateError"
-    },
-    {
-      "examKey": "SBI_PO_MAINS",
-      "url": "https://sbi.co.in/web/careers/current-openings",
-      "error": "AggregateError"
-    },
-    {
-      "examKey": "SBI_CLERK",
-      "url": "https://sbi.co.in/web/careers/current-openings",
-      "error": "AggregateError"
-    },
-    {
-      "examKey": "REGULATORY_A_B",
-      "url": "https://www.nabard.org/careers-notices1.aspx",
-      "error": "Request timed out after 20000ms"
-    },
-    {
-      "examKey": "NABARD_GRADE_A",
-      "url": "https://www.nabard.org/careers-notices1.aspx",
-      "error": "Request timed out after 20000ms"
-    },
-    {
-      "examKey": "Railways",
-      "url": "https://rrb.indianrailways.gov.in/chandigarh",
-      "error": "Request timed out after 20000ms"
-    },
-    {
-      "examKey": "Banking",
-      "url": "https://sbi.co.in/web/careers/current-openings",
-      "error": "AggregateError"
-    }
-  ]
+  "errors": []
 }
