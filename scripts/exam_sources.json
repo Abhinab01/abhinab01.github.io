@@ -21,7 +21,8 @@
         "exclude_patterns": ["Mains", "Interview", "Result", "Call Letter"]
       }
     ],
-    "rss_fallback_query": "https://news.google.com/rss/search?q=%22SBI+PO%22+prelims+exam+date+site:sbi.co.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "rss_fallback_query": "https://news.google.com/rss/search?q=%22SBI+PO%22+prelims+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
+    "rss_only": true,
     "rolling": false
   },
   "SBI_PO_MAINS": {
@@ -33,7 +34,8 @@
         "exclude_patterns": ["Preliminary", "Interview", "Result", "Call Letter"]
       }
     ],
-    "rss_fallback_query": "https://news.google.com/rss/search?q=%22SBI+PO%22+mains+exam+date+site:sbi.co.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "rss_fallback_query": "https://news.google.com/rss/search?q=%22SBI+PO%22+mains+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
+    "rss_only": true,
     "rolling": false
   },
   "IBPS_PO": {
@@ -57,7 +59,8 @@
         "exclude_patterns": ["Mains", "Result", "Call Letter"]
       }
     ],
-    "rss_fallback_query": "https://news.google.com/rss/search?q=%22SBI+Clerk%22+OR+%22Junior+Associates%22+prelims+exam+date+site:sbi.co.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "rss_fallback_query": "https://news.google.com/rss/search?q=(%22SBI+Clerk%22+OR+%22SBI+Junior+Associate%22)+prelims+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
+    "rss_only": true,
     "rolling": false
   },
   "IBPS_CLERK": {
@@ -141,7 +144,8 @@
         "exclude_patterns": ["Mains", "Phase II", "Interview", "Result"]
       }
     ],
-    "rss_fallback_query": "https://news.google.com/rss/search?q=%22NABARD+Grade+A%22+prelims+exam+date+site:nabard.org+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "rss_fallback_query": "https://news.google.com/rss/search?q=%22NABARD+Grade+A%22+prelims+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
+    "rss_only": true,
     "rolling": false
   },
   "IFSCA_GRADE_A": {
@@ -153,7 +157,7 @@
         "exclude_patterns": ["Phase II", "Interview", "Result"]
       }
     ],
-    "rss_fallback_query": "https://news.google.com/rss/search?q=%22IFSCA+Grade+A%22+Phase+I+exam+date+site:ifsca.gov.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "rss_fallback_query": "https://news.google.com/rss/search?q=%22IFSCA+Grade+A%22+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
     "rolling": false
   },
   "IRDAI_GRADE_A": {
@@ -187,12 +191,6 @@
         "type": "html",
         "include_patterns": ["Grade A", "Phase I", "SEBI", "NABARD"],
         "exclude_patterns": ["Phase II", "Interview", "Result"]
-      },
-      {
-        "url": "https://www.nabard.org/careers-notices1.aspx",
-        "type": "html",
-        "include_patterns": ["Grade A", "Grade B", "Preliminary", "Phase I"],
-        "exclude_patterns": ["Mains", "Phase II", "Interview"]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=(%22SEBI+Grade+A%22+OR+%22NABARD+Grade+A%22)+Phase+I+exam+date+site:sebi.gov.in+OR+site:nabard.org+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -231,7 +229,8 @@
         "exclude_patterns": ["CBT-2", "Document Verification", "Result"]
       }
     ],
-    "rss_fallback_query": "https://news.google.com/rss/search?q=(%22RRB+NTPC%22+OR+%22RRB+ALP%22)+CBT+exam+date+site:indianrailways.gov.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "rss_fallback_query": "https://news.google.com/rss/search?q=(%22RRB+NTPC%22+OR+%22RRB+ALP%22)+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
+    "rss_only": true,
     "rolling": false
   },
   "CSAT": {
@@ -279,19 +278,13 @@
   "Banking": {
     "official_urls": [
       {
-        "url": "https://sbi.co.in/web/careers/current-openings",
-        "type": "html",
-        "include_patterns": ["Probationary Officers", "SBI PO", "Preliminary"],
-        "exclude_patterns": ["Mains", "Interview", "Result", "Call Letter"]
-      },
-      {
         "url": "https://www.ibps.in/index.php/crp-po-mt/",
         "type": "html",
         "include_patterns": ["CRP-PO", "PO/MT", "Preliminary", "Tentative Calendar"],
         "exclude_patterns": ["Mains", "Interview", "Provisional Allotment"]
       }
     ],
-    "rss_fallback_query": "https://news.google.com/rss/search?q=(%22SBI+PO%22+OR+%22IBPS+PO%22)+prelims+exam+date+site:sbi.co.in+OR+site:ibps.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "rss_fallback_query": "https://news.google.com/rss/search?q=(%22SBI+PO%22+OR+%22IBPS+PO%22)+prelims+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
     "rolling": false
   }
 }

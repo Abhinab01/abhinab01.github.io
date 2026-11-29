@@ -55,6 +55,8 @@ export function stripHtml(html) {
     .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -229,6 +231,34 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+export function parseRetryAfterMs(headerValue, fallbackMs = 4000) {
+  if (!headerValue) return fallbackMs;
+  const trimmed = String(headerValue).trim();
+  const secs = Number(trimmed);
+  if (Number.isFinite(secs) && secs >= 0) {
+    return Math.min(Math.max(secs * 1000, 1000), 30000);
+  }
+  const targetMs = Date.parse(trimmed);
+  if (!Number.isNaN(targetMs)) {
+    return Math.min(Math.max(targetMs - Date.now(), 1000), 30000);
+  }
+  return fallbackMs;
+}
+
+export function buildBingNewsRssUrl(googleRssUrl) {
+  const parsed = new URL(googleRssUrl);
+  const rawQuery = parsed.searchParams.get('q') || '';
+  const cleanedQuery = rawQuery
+    .replace(/\bsite:\S+/gi, ' ')
+    .replace(/(?:\s+\b(?:OR|AND)\b)+(?=\s*(?:\)|$))/gi, '')
+    .replace(/\(\s*\b(?:OR|AND)\b\s+/gi, '(')
+    .replace(/\b(?:OR|AND)\b(?:\s+\b(?:OR|AND)\b)+/gi, (m) => m.split(/\s+/)[0])
+    .replace(/\(\s*\)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return `https://www.bing.com/news/search?q=${encodeURIComponent(cleanedQuery)}&format=rss&mkt=en-IN`;
+}
+
 async function fetchWithTimeout(url, timeoutMs = 20000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -296,7 +326,7 @@ async function fetchWithRetry(url, { timeoutMs = 20000, retries = 1, backoffMs =
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const res = await fetchWithTimeout(url, timeoutMs);
-      if (res.ok || (res.status !== 429 && res.status < 500) || attempt === retries) {
+      if (res.ok || res.status < 500 || attempt === retries) {
         return res;
       }
       lastError = new Error(`HTTP ${res.status}`);
@@ -305,7 +335,7 @@ async function fetchWithRetry(url, { timeoutMs = 20000, retries = 1, backoffMs =
       // fall back to node:https HTTP/1.1 while preserving full TLS certificate verification.
       try {
         const res = await nodeHttpGetWithTimeout(url, timeoutMs);
-        if (res.ok || (res.status !== 429 && res.status < 500) || attempt === retries) {
+        if (res.ok || res.status < 500 || attempt === retries) {
           return res;
         }
         lastError = new Error(`HTTP ${res.status}`);
@@ -321,6 +351,32 @@ async function fetchWithRetry(url, { timeoutMs = 20000, retries = 1, backoffMs =
     await sleep(backoffMs);
   }
   throw lastError;
+}
+
+async function materializeResponse(res) {
+  const contentType = (res.headers?.get?.('content-type') || '').toLowerCase();
+  const retryAfter = res.headers?.get?.('retry-after') || null;
+  const buf = typeof res.arrayBuffer === 'function'
+    ? Buffer.from(await res.arrayBuffer())
+    : Buffer.from(await res.text(), 'utf8');
+  return {
+    ok: res.ok,
+    status: res.status,
+    headers: {
+      get(name) {
+        const lower = String(name).toLowerCase();
+        if (lower === 'content-type') return contentType;
+        if (lower === 'retry-after') return retryAfter;
+        return res.headers?.get?.(name) || null;
+      },
+    },
+    async text() {
+      return buf.toString('utf8');
+    },
+    async arrayBuffer() {
+      return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    },
+  };
 }
 
 async function extractTextFromResponse(res, typeHint) {
@@ -349,18 +405,20 @@ async function extractTextFromResponse(res, typeHint) {
   return stripHtml(rawBody);
 }
 
-function parseRssItems(xml) {
+export function parseRssItems(xml) {
   const items = [];
-  const itemRe = /<item>([\s\S]*?)<\/item>/gi;
+  const itemRe = /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
   let m;
   while ((m = itemRe.exec(xml)) !== null) {
     const block = m[1];
-    const title = (block.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '');
-    const link = (block.match(/<link>([\s\S]*?)<\/link>/i)?.[1] || '').trim();
-    const desc = (block.match(/<description>([\s\S]*?)<\/description>/i)?.[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '');
+    const title = (block.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '');
+    const link = (block.match(/<link\b[^>]*>([\s\S]*?)<\/link>/i)?.[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+    const desc = (block.match(/<description\b[^>]*>([\s\S]*?)<\/description>/i)?.[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '');
+    const pubDate = (block.match(/<pubDate\b[^>]*>([\s\S]*?)<\/pubDate>/i)?.[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
     items.push({
       text: stripHtml(`${title} ${desc}`),
       link,
+      pubDate,
     });
   }
   return items;
@@ -392,9 +450,89 @@ export function applyExpiredRollover({ examKey, currentEntry, nowDate = new Date
   return { examKey, from: previousDate, to: promotedDate };
 }
 
-export async function runSync({ dryRun = false, nowDate = new Date(), fetcher = fetchWithRetry } = {}) {
+export async function runSync({
+  dryRun = false,
+  nowDate = new Date(),
+  fetcher = fetchWithRetry,
+  sleepFn = sleep,
+  rssPaceMs = 1500,
+  rss429BackoffMs = 4000,
+} = {}) {
   const schedule = JSON.parse(fs.readFileSync(SCHEDULE_PATH, 'utf8'));
   const sources = JSON.parse(fs.readFileSync(SOURCES_PATH, 'utf8'));
+
+  const responseCache = new Map();
+  const rssResolvedCache = new Map();
+  let lastGoogleRssAt = 0;
+
+  async function cachedFetch(url) {
+    if (responseCache.has(url)) {
+      const entry = responseCache.get(url);
+      if (entry.error) throw entry.error;
+      return entry.response;
+    }
+    try {
+      const raw = await fetcher(url);
+      const response = await materializeResponse(raw);
+      responseCache.set(url, { response });
+      return response;
+    } catch (error) {
+      responseCache.set(url, { error });
+      throw error;
+    }
+  }
+
+  async function paceGoogleRss() {
+    if (lastGoogleRssAt > 0 && rssPaceMs > 0) {
+      const elapsed = Date.now() - lastGoogleRssAt;
+      if (elapsed < rssPaceMs) {
+        await sleepFn(rssPaceMs - elapsed);
+      }
+    }
+  }
+
+  async function fetchRssFeed(rssUrl) {
+    if (rssResolvedCache.has(rssUrl)) {
+      const cached = rssResolvedCache.get(rssUrl);
+      if (cached.error) throw cached.error;
+      return cached;
+    }
+
+    if (!rssUrl.includes('news.google.com/rss')) {
+      const res = await cachedFetch(rssUrl);
+      const result = { res, effectiveUrl: rssUrl };
+      rssResolvedCache.set(rssUrl, result);
+      return result;
+    }
+
+    try {
+      await paceGoogleRss();
+      let res = await materializeResponse(await fetcher(rssUrl));
+      lastGoogleRssAt = Date.now();
+
+      if (res.status === 429) {
+        const waitMs = parseRetryAfterMs(res.headers.get('retry-after'), rss429BackoffMs);
+        await sleepFn(waitMs);
+        res = await materializeResponse(await fetcher(rssUrl));
+        lastGoogleRssAt = Date.now();
+      }
+
+      if (res.status === 429) {
+        const bingUrl = buildBingNewsRssUrl(rssUrl);
+        const bingRes = await cachedFetch(bingUrl);
+        const result = { res: bingRes, effectiveUrl: bingUrl };
+        rssResolvedCache.set(rssUrl, result);
+        return result;
+      }
+
+      const result = { res, effectiveUrl: rssUrl };
+      rssResolvedCache.set(rssUrl, result);
+      return result;
+    } catch (error) {
+      rssResolvedCache.set(rssUrl, { error });
+      throw error;
+    }
+  }
 
   const examEntries = Object.entries(schedule.exams || {});
   const autoUpdated = [];
@@ -428,7 +566,7 @@ export async function runSync({ dryRun = false, nowDate = new Date(), fetcher = 
     if (cfg.rss_only !== true) {
       for (const src of cfg.official_urls || []) {
         try {
-          const res = await fetcher(src.url);
+          const res = await cachedFetch(src.url);
           if (!res.ok) {
             errors.push({ examKey, url: src.url, error: `HTTP ${res.status}` });
             examHasError = true;
@@ -464,8 +602,10 @@ export async function runSync({ dryRun = false, nowDate = new Date(), fetcher = 
 
     // Step C: RSS Fallback if no high-confidence match
     if (!foundHigh && cfg.rss_fallback_query) {
+      let currentRssUrl = cfg.rss_fallback_query;
       try {
-        const res = await fetcher(cfg.rss_fallback_query);
+        const { res, effectiveUrl } = await fetchRssFeed(cfg.rss_fallback_query);
+        currentRssUrl = effectiveUrl;
         if (res.ok) {
           const xml = await res.text();
           const items = parseRssItems(xml);
@@ -473,7 +613,7 @@ export async function runSync({ dryRun = false, nowDate = new Date(), fetcher = 
             const cands = evaluateCandidatesFromText({
               examKey,
               text: item.text,
-              sourceUrl: item.link || cfg.rss_fallback_query,
+              sourceUrl: item.link || effectiveUrl,
               sourceType: 'rss',
               includePatterns: cfg.official_urls?.[0]?.include_patterns || [],
               excludePatterns: cfg.official_urls?.[0]?.exclude_patterns || [],
@@ -485,11 +625,11 @@ export async function runSync({ dryRun = false, nowDate = new Date(), fetcher = 
             }
           }
         } else {
-          errors.push({ examKey, url: cfg.rss_fallback_query, error: `RSS HTTP ${res.status}` });
+          errors.push({ examKey, url: effectiveUrl, error: `RSS HTTP ${res.status}` });
           examHasError = true;
         }
       } catch (err) {
-        errors.push({ examKey, url: cfg.rss_fallback_query, error: err?.message || String(err) });
+        errors.push({ examKey, url: currentRssUrl, error: err?.message || String(err) });
         examHasError = true;
       }
     }

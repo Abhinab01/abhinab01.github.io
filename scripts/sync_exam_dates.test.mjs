@@ -5,9 +5,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   applyExpiredRollover,
+  buildBingNewsRssUrl,
   evaluateCandidatesFromText,
   nextMonotonicRevision,
   parseDatesFromText,
+  parseRssItems,
   rollExpiredLabel,
   runSync,
 } from './sync_exam_dates.mjs';
@@ -142,6 +144,9 @@ test('Dry-run flags empty HTML shells while respecting rss_only sources', async 
     dryRun: true,
     nowDate: new Date('2026-11-30T00:00:00Z'),
     fetcher: mockFetcher,
+    sleepFn: async () => {},
+    rssPaceMs: 0,
+    rss429BackoffMs: 0,
   });
 
   assert.equal(scheduleMutated, true);
@@ -149,4 +154,108 @@ test('Dry-run flags empty HTML shells while respecting rss_only sources', async 
   assert.ok(syncLog.rolled_over.some((r) => r.examKey === 'CAT' && r.from === '2026-11-29' && r.to === '2027-11-28'));
   assert.ok(!syncLog.errors.some((e) => e.examKey === 'CAT'), 'rss_only CAT should not trigger empty-shell error');
   assert.ok(syncLog.errors.some((e) => e.examKey === 'IBPS_PO' && e.error.includes('Empty/JS-rendered shell')));
+});
+
+test('URL response cache deduplicates shared official URLs and Bing News RSS fallback recovers from Google 429', async () => {
+  const fetchCounts = new Map();
+  const sleepCalls = [];
+  const validHtml = '<html><body><main>' + 'Official examination portal update notice. '.repeat(10) + '</main></body></html>';
+  const bingXml = `<?xml version="1.0" encoding="utf-8"?>
+    <rss version="2.0"><channel>
+      <item>
+        <title>SBI PO Preliminary Examination Scheduled on 24 January 2027</title>
+        <link>http://www.bing.com/news/apiclick.aspx?url=https%3A%2F%2Fexample.com%2Fsbi-po</link>
+        <description>State Bank of India Probationary Officers Preliminary exam date confirmed for 24 January 2027.</description>
+        <pubDate>Sun, 29 Nov 2026 08:00:00 GMT</pubDate>
+      </item>
+    </channel></rss>`;
+
+  const parsedBing = parseRssItems(bingXml);
+  assert.equal(parsedBing.length, 1);
+  assert.equal(parsedBing[0].pubDate, 'Sun, 29 Nov 2026 08:00:00 GMT');
+  assert.match(parsedBing[0].text, /24 January 2027/);
+
+  const bingUrl = buildBingNewsRssUrl('https://news.google.com/rss/search?q=%22SBI+PO%22+prelims+exam+date+site:sbi.co.in+OR+site:pib.gov.in&hl=en-IN');
+  assert.equal(
+    bingUrl,
+    'https://www.bing.com/news/search?q=%22SBI%20PO%22%20prelims%20exam%20date&format=rss&mkt=en-IN',
+  );
+
+  const mockFetcher = async (url) => {
+    fetchCounts.set(url, (fetchCounts.get(url) || 0) + 1);
+    if (url.includes('news.google.com/rss')) {
+      return {
+        ok: false,
+        status: 429,
+        headers: { get: (k) => (k.toLowerCase() === 'retry-after' ? '2' : 'text/html') },
+        text: async () => 'Too Many Requests',
+      };
+    }
+    if (url.includes('bing.com/news/search') && url.includes('SBI%20PO') && url.includes('prelims')) {
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/rss+xml' },
+        text: async () => bingXml,
+      };
+    }
+    if (url.includes('bing.com/news/search')) {
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/rss+xml' },
+        text: async () => '<rss><channel></channel></rss>',
+      };
+    }
+    if (url.includes('.pdf')) {
+      const minimalPdf = `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >> endobj\nxref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \ntrailer << /Size 4 /Root 1 0 R >>\nstartxref\n190\n%%EOF`;
+      const pdfBuf = Buffer.from(minimalPdf, 'utf8');
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/pdf' },
+        arrayBuffer: async () => pdfBuf.buffer.slice(pdfBuf.byteOffset, pdfBuf.byteOffset + pdfBuf.byteLength),
+      };
+    }
+    if (url.includes('ssc.gov.in/api/')) {
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/json' },
+        text: async () => JSON.stringify({ statusCode: '200', data: [{ headline: 'General SSC Advisory' }] }),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      headers: { get: () => 'text/html' },
+      text: async () => validHtml,
+    };
+  };
+
+  const { syncLog } = await runSync({
+    dryRun: true,
+    nowDate: new Date('2026-11-29T00:00:00Z'),
+    fetcher: mockFetcher,
+    sleepFn: async (ms) => {
+      sleepCalls.push(ms);
+    },
+    rssPaceMs: 0,
+    rss429BackoffMs: 4000,
+  });
+
+  // Shared official URLs must be fetched only once across all 22 exams
+  assert.equal(fetchCounts.get('https://opportunities.rbi.org.in/Scripts/vacancies.aspx'), 1);
+  assert.equal(fetchCounts.get('https://www.sebi.gov.in/sebiweb/about/AboutAction.do?doVacancies=yes'), 1);
+  assert.equal(fetchCounts.get('https://www.ibps.in/index.php/crp-po-mt/'), 1);
+  assert.equal(fetchCounts.get('https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf'), 1);
+
+  // Retry-After: 2s -> 2000ms backoff respected before Bing fallback
+  assert.ok(sleepCalls.includes(2000));
+  assert.equal(syncLog.errors.length, 0);
+  assert.equal(syncLog.healthy_sources, 22);
+  assert.ok(
+    syncLog.pending_review.some((p) => p.examKey === 'SBI_PO_PRELIMS' && p.detectedDate === '2027-01-24'),
+    'Expected SBI_PO_PRELIMS candidate parsed from Bing News RSS fallback',
+  );
 });
