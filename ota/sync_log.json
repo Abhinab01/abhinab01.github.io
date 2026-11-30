@@ -1,9 +1,15 @@
 {
-  "last_run_utc": "2026-11-29T11:38:12.452Z",
-  "revision": 2026112901,
+  "last_run_utc": "2026-11-30T12:56:41.922Z",
+  "revision": 2026113001,
   "total_exams": 22,
   "healthy_sources": 22,
-  "rolled_over": [],
+  "rolled_over": [
+    {
+      "examKey": "CAT",
+      "from": "2026-11-29",
+      "to": "2027-11-28"
+    }
+  ],
   "auto_updated": [],
   "pending_review": [],
   "errors": []

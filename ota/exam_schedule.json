@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "revision": 2026112901,
-  "updated_at": "2026-11-29T11:24:05.207Z",
+  "revision": 2026113001,
+  "updated_at": "2026-11-30T12:56:41.922Z",
   "exams": {
     "CAT": {
-      "official_date": "2026-11-29",
-      "next_cycle_date": "2027-11-28",
-      "label": "CAT 2026 (Expected)",
-      "is_confirmed": true,
+      "official_date": "2027-11-28",
+      "next_cycle_date": "2028-11-26",
+      "label": "CAT 2027 (Expected)",
+      "is_confirmed": false,
       "directive": "Prioritize Arithmetic & Algebra accuracy; drill L3 & past-paper sets."
     },
     "SBI_PO_PRELIMS": {
