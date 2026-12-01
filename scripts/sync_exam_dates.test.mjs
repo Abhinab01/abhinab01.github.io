@@ -253,7 +253,7 @@ test('URL response cache deduplicates shared official URLs and Bing News RSS fal
   // Retry-After: 2s -> 2000ms backoff respected before Bing fallback
   assert.ok(sleepCalls.includes(2000));
   assert.equal(syncLog.errors.length, 0);
-  assert.equal(syncLog.healthy_sources, 22);
+  assert.equal(syncLog.healthy_sources, 24);
   assert.ok(
     syncLog.pending_review.some((p) => p.examKey === 'SBI_PO_PRELIMS' && p.detectedDate === '2027-01-24'),
     'Expected SBI_PO_PRELIMS candidate parsed from Bing News RSS fallback',

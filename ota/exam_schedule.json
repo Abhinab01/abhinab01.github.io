@@ -113,7 +113,9 @@
       "next_cycle_date": "2028-02-06",
       "label": "LIC AAO Prelims 2027",
       "is_confirmed": false,
-      "directive": "35 Qs in 20 min with zero negative marking: maximize clean attempts on Arithmetic & Speed Math."
+      "directive": "35 Qs in 20 min with zero negative marking: maximize clean attempts on Arithmetic & Speed Math.",
+      "source_url": "https://licindia.in/careers",
+      "last_completed_cycle": "32nd Batch (2025): Notification 2025-08-16, Prelims 2025-10-03, Mains 2025-11-08"
     },
     "SSC": {
       "official_date": "2027-06-13",
@@ -156,6 +158,22 @@
       "label": "Banking Quant Cycle 2027",
       "is_confirmed": false,
       "directive": "Build 60s/Q speed on Arithmetic, Ratios & Quadratic equations."
+    },
+    "LIC_AAO_PRELIMS": {
+      "official_date": "2027-02-07",
+      "next_cycle_date": "2028-02-06",
+      "label": "LIC AAO Prelims (Awaited)",
+      "is_confirmed": false,
+      "source_url": "https://licindia.in/careers",
+      "directive": "35 Quant Qs in 20 min (zero negative marking for Generalist)."
+    },
+    "LIC_AAO_MAINS": {
+      "official_date": "2027-03-14",
+      "next_cycle_date": "2028-03-12",
+      "label": "LIC AAO Mains (Awaited)",
+      "is_confirmed": false,
+      "source_url": "https://licindia.in/careers",
+      "directive": "30 Data Analysis & Interpretation Qs (90 marks, zero negative marking)."
     }
   }
 }

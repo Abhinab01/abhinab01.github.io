@@ -4,8 +4,17 @@
       {
         "url": "https://iimcat.ac.in/",
         "type": "html",
-        "include_patterns": ["CAT", "Common Admission Test", "examination", "test date"],
-        "exclude_patterns": ["admit card", "scorecard", "result"]
+        "include_patterns": [
+          "CAT",
+          "Common Admission Test",
+          "examination",
+          "test date"
+        ],
+        "exclude_patterns": [
+          "admit card",
+          "scorecard",
+          "result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=CAT+exam+date+site:iimcat.ac.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -17,8 +26,17 @@
       {
         "url": "https://sbi.co.in/web/careers/current-openings",
         "type": "html",
-        "include_patterns": ["Probationary Officers", "SBI PO", "Preliminary"],
-        "exclude_patterns": ["Mains", "Interview", "Result", "Call Letter"]
+        "include_patterns": [
+          "Probationary Officers",
+          "SBI PO",
+          "Preliminary"
+        ],
+        "exclude_patterns": [
+          "Mains",
+          "Interview",
+          "Result",
+          "Call Letter"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22SBI+PO%22+prelims+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
@@ -30,8 +48,17 @@
       {
         "url": "https://sbi.co.in/web/careers/current-openings",
         "type": "html",
-        "include_patterns": ["Probationary Officers", "SBI PO", "Mains"],
-        "exclude_patterns": ["Preliminary", "Interview", "Result", "Call Letter"]
+        "include_patterns": [
+          "Probationary Officers",
+          "SBI PO",
+          "Mains"
+        ],
+        "exclude_patterns": [
+          "Preliminary",
+          "Interview",
+          "Result",
+          "Call Letter"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22SBI+PO%22+mains+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
@@ -43,8 +70,17 @@
       {
         "url": "https://www.ibps.in/index.php/crp-po-mt/",
         "type": "html",
-        "include_patterns": ["CRP-PO", "PO/MT", "Preliminary", "Tentative Calendar"],
-        "exclude_patterns": ["Mains", "Interview", "Provisional Allotment"]
+        "include_patterns": [
+          "CRP-PO",
+          "PO/MT",
+          "Preliminary",
+          "Tentative Calendar"
+        ],
+        "exclude_patterns": [
+          "Mains",
+          "Interview",
+          "Provisional Allotment"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22IBPS+PO%22+prelims+exam+date+site:ibps.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -55,8 +91,16 @@
       {
         "url": "https://sbi.co.in/web/careers/current-openings",
         "type": "html",
-        "include_patterns": ["Junior Associates", "SBI Clerk", "Preliminary"],
-        "exclude_patterns": ["Mains", "Result", "Call Letter"]
+        "include_patterns": [
+          "Junior Associates",
+          "SBI Clerk",
+          "Preliminary"
+        ],
+        "exclude_patterns": [
+          "Mains",
+          "Result",
+          "Call Letter"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=(%22SBI+Clerk%22+OR+%22SBI+Junior+Associate%22)+prelims+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
@@ -68,8 +112,17 @@
       {
         "url": "https://www.ibps.in/index.php/clerical-cadre/",
         "type": "html",
-        "include_patterns": ["CRP-CSA", "CRP-Clerk", "Clerical", "Preliminary"],
-        "exclude_patterns": ["Mains", "Provisional Allotment", "Result"]
+        "include_patterns": [
+          "CRP-CSA",
+          "CRP-Clerk",
+          "Clerical",
+          "Preliminary"
+        ],
+        "exclude_patterns": [
+          "Mains",
+          "Provisional Allotment",
+          "Result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22IBPS+Clerk%22+prelims+exam+date+site:ibps.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -80,8 +133,17 @@
       {
         "url": "https://www.ibps.in/index.php/crp-rrb/",
         "type": "html",
-        "include_patterns": ["CRP-RRB", "Regional Rural Banks", "Officer Scale", "Preliminary"],
-        "exclude_patterns": ["Mains", "Interview", "Result"]
+        "include_patterns": [
+          "CRP-RRB",
+          "Regional Rural Banks",
+          "Officer Scale",
+          "Preliminary"
+        ],
+        "exclude_patterns": [
+          "Mains",
+          "Interview",
+          "Result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22IBPS+RRB%22+prelims+exam+date+site:ibps.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -92,8 +154,17 @@
       {
         "url": "https://opportunities.rbi.org.in/Scripts/vacancies.aspx",
         "type": "html",
-        "include_patterns": ["Grade 'B'", "Grade B", "Phase-I", "Phase I"],
-        "exclude_patterns": ["Phase-II", "Interview", "Final Result"]
+        "include_patterns": [
+          "Grade 'B'",
+          "Grade B",
+          "Phase-I",
+          "Phase I"
+        ],
+        "exclude_patterns": [
+          "Phase-II",
+          "Interview",
+          "Final Result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22RBI+Grade+B%22+Phase+I+exam+date+site:rbi.org.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -104,8 +175,15 @@
       {
         "url": "https://opportunities.rbi.org.in/Scripts/vacancies.aspx",
         "type": "html",
-        "include_patterns": ["Assistant", "Preliminary"],
-        "exclude_patterns": ["Mains", "Language Proficiency", "Final Result"]
+        "include_patterns": [
+          "Assistant",
+          "Preliminary"
+        ],
+        "exclude_patterns": [
+          "Mains",
+          "Language Proficiency",
+          "Final Result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22RBI+Assistant%22+prelims+exam+date+site:rbi.org.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -116,8 +194,17 @@
       {
         "url": "https://www.sidbi.in/en/careers",
         "type": "html",
-        "include_patterns": ["Grade 'A'", "Grade A", "Phase I", "Assistant Manager"],
-        "exclude_patterns": ["Phase II", "Interview", "Result"]
+        "include_patterns": [
+          "Grade 'A'",
+          "Grade A",
+          "Phase I",
+          "Assistant Manager"
+        ],
+        "exclude_patterns": [
+          "Phase II",
+          "Interview",
+          "Result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22SIDBI+Grade+A%22+exam+date+site:sidbi.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -128,8 +215,16 @@
       {
         "url": "https://www.sebi.gov.in/sebiweb/about/AboutAction.do?doVacancies=yes",
         "type": "html",
-        "include_patterns": ["Grade A", "Phase I", "Officer Grade A"],
-        "exclude_patterns": ["Phase II", "Interview", "Result"]
+        "include_patterns": [
+          "Grade A",
+          "Phase I",
+          "Officer Grade A"
+        ],
+        "exclude_patterns": [
+          "Phase II",
+          "Interview",
+          "Result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22SEBI+Grade+A%22+Phase+I+exam+date+site:sebi.gov.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -140,8 +235,17 @@
       {
         "url": "https://www.nabard.org/careers-notices1.aspx",
         "type": "html",
-        "include_patterns": ["Grade A", "Preliminary", "Phase I"],
-        "exclude_patterns": ["Mains", "Phase II", "Interview", "Result"]
+        "include_patterns": [
+          "Grade A",
+          "Preliminary",
+          "Phase I"
+        ],
+        "exclude_patterns": [
+          "Mains",
+          "Phase II",
+          "Interview",
+          "Result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22NABARD+Grade+A%22+prelims+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
@@ -153,8 +257,16 @@
       {
         "url": "https://ifsca.gov.in/Career",
         "type": "html",
-        "include_patterns": ["Grade A", "Phase I", "Officer Grade A"],
-        "exclude_patterns": ["Phase II", "Interview", "Result"]
+        "include_patterns": [
+          "Grade A",
+          "Phase I",
+          "Officer Grade A"
+        ],
+        "exclude_patterns": [
+          "Phase II",
+          "Interview",
+          "Result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22IFSCA+Grade+A%22+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
@@ -165,8 +277,16 @@
       {
         "url": "https://irdai.gov.in/careers",
         "type": "html",
-        "include_patterns": ["Assistant Manager", "Phase I", "Grade A"],
-        "exclude_patterns": ["Phase II", "Interview", "Result"]
+        "include_patterns": [
+          "Assistant Manager",
+          "Phase I",
+          "Grade A"
+        ],
+        "exclude_patterns": [
+          "Phase II",
+          "Interview",
+          "Result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22IRDAI+Assistant+Manager%22+exam+date+site:irdai.gov.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -177,20 +297,38 @@
       {
         "url": "https://licindia.in/web/guest/careers",
         "type": "html",
-        "include_patterns": ["AAO", "Assistant Administrative Officer", "Preliminary"],
-        "exclude_patterns": ["Mains", "Interview", "Final Result"]
+        "include_patterns": [
+          "AAO",
+          "Assistant Administrative Officer",
+          "Preliminary"
+        ],
+        "exclude_patterns": [
+          "Mains",
+          "Interview",
+          "Final Result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22LIC+AAO%22+prelims+exam+date+site:licindia.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
-    "rolling": false
+    "rolling": false,
+    "url": "https://licindia.in/careers"
   },
   "REGULATORY_A_B": {
     "official_urls": [
       {
         "url": "https://www.sebi.gov.in/sebiweb/about/AboutAction.do?doVacancies=yes",
         "type": "html",
-        "include_patterns": ["Grade A", "Phase I", "SEBI", "NABARD"],
-        "exclude_patterns": ["Phase II", "Interview", "Result"]
+        "include_patterns": [
+          "Grade A",
+          "Phase I",
+          "SEBI",
+          "NABARD"
+        ],
+        "exclude_patterns": [
+          "Phase II",
+          "Interview",
+          "Result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=(%22SEBI+Grade+A%22+OR+%22NABARD+Grade+A%22)+Phase+I+exam+date+site:sebi.gov.in+OR+site:nabard.org+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -201,8 +339,18 @@
       {
         "url": "https://ssc.gov.in/api/general-website/portal/notice-boards?page=1&limit=20&contentType=notice-boards&key=createdAt&order=DESC&isAttachment=true&language=english&attributes=id,headline,examId,contentType,redirectUrl,startDate,endDate,language,createdAt",
         "type": "json",
-        "include_patterns": ["CGL", "Combined Graduate Level", "Tier-I", "Tier I"],
-        "exclude_patterns": ["Tier-II", "Tier II", "Result", "Answer Key"]
+        "include_patterns": [
+          "CGL",
+          "Combined Graduate Level",
+          "Tier-I",
+          "Tier I"
+        ],
+        "exclude_patterns": [
+          "Tier-II",
+          "Tier II",
+          "Result",
+          "Answer Key"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22SSC+CGL%22+Tier+1+exam+date+site:ssc.gov.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -213,8 +361,18 @@
       {
         "url": "https://ssc.gov.in/api/general-website/portal/notice-boards?page=1&limit=20&contentType=notice-boards&key=createdAt&order=DESC&isAttachment=true&language=english&attributes=id,headline,examId,contentType,redirectUrl,startDate,endDate,language,createdAt",
         "type": "json",
-        "include_patterns": ["CHSL", "Combined Higher Secondary", "Tier-I", "Tier I"],
-        "exclude_patterns": ["Tier-II", "Tier II", "Result", "Skill Test"]
+        "include_patterns": [
+          "CHSL",
+          "Combined Higher Secondary",
+          "Tier-I",
+          "Tier I"
+        ],
+        "exclude_patterns": [
+          "Tier-II",
+          "Tier II",
+          "Result",
+          "Skill Test"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=%22SSC+CHSL%22+Tier+1+exam+date+site:ssc.gov.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
@@ -225,8 +383,18 @@
       {
         "url": "https://rrb.indianrailways.gov.in/chandigarh",
         "type": "html",
-        "include_patterns": ["NTPC", "ALP", "CBT-1", "CBT 1", "CEN"],
-        "exclude_patterns": ["CBT-2", "Document Verification", "Result"]
+        "include_patterns": [
+          "NTPC",
+          "ALP",
+          "CBT-1",
+          "CBT 1",
+          "CEN"
+        ],
+        "exclude_patterns": [
+          "CBT-2",
+          "Document Verification",
+          "Result"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=(%22RRB+NTPC%22+OR+%22RRB+ALP%22)+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
@@ -238,16 +406,30 @@
       {
         "url": "https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf",
         "type": "pdf",
-        "include_patterns": ["Civil Services (Preliminary)"],
-        "exclude_patterns": ["Main", "Interview", "Result"],
+        "include_patterns": [
+          "Civil Services (Preliminary)"
+        ],
+        "exclude_patterns": [
+          "Main",
+          "Interview",
+          "Result"
+        ],
         "date_before_regex": "Civil Services \\(Preliminary\\) Examination.{0,50}$",
         "date_after_regex": "^\\s*\\((?:Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\\)"
       },
       {
         "url": "https://www.upsc.gov.in/examination-calendar/",
         "type": "html",
-        "include_patterns": ["Civil Services (Preliminary)", "CSAT", "Preliminary Examination"],
-        "exclude_patterns": ["Main", "Interview", "Result"],
+        "include_patterns": [
+          "Civil Services (Preliminary)",
+          "CSAT",
+          "Preliminary Examination"
+        ],
+        "exclude_patterns": [
+          "Main",
+          "Interview",
+          "Result"
+        ],
         "date_before_regex": "Civil Services \\(Preliminary\\).{0,80}DATE OF COMMENCEMENT OF EXAMINATION\\s*$"
       }
     ],
@@ -259,16 +441,31 @@
       {
         "url": "https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf",
         "type": "pdf",
-        "include_patterns": ["N.D.A. & N.A. Examination (I)"],
-        "exclude_patterns": ["SSB", "Result", "Final", "(II)"],
+        "include_patterns": [
+          "N.D.A. & N.A. Examination (I)"
+        ],
+        "exclude_patterns": [
+          "SSB",
+          "Result",
+          "Final",
+          "(II)"
+        ],
         "date_before_regex": "N\\.D\\.A\\.\\s*&\\s*N\\.A\\.\\s*Examination\\s*\\(I\\).{0,50}$",
         "date_after_regex": "^\\s*\\((?:Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\\)"
       },
       {
         "url": "https://www.upsc.gov.in/examination-calendar/",
         "type": "html",
-        "include_patterns": ["National Defence Academy and Naval Academy Examination (I)", "NDA & NA"],
-        "exclude_patterns": ["SSB", "Result", "Final", "(II)"],
+        "include_patterns": [
+          "National Defence Academy and Naval Academy Examination (I)",
+          "NDA & NA"
+        ],
+        "exclude_patterns": [
+          "SSB",
+          "Result",
+          "Final",
+          "(II)"
+        ],
         "date_before_regex": "National Defence Academy and Naval Academy Examination \\(I\\).{0,80}DATE OF COMMENCEMENT OF EXAMINATION\\s*$"
       }
     ],
@@ -280,11 +477,64 @@
       {
         "url": "https://www.ibps.in/index.php/crp-po-mt/",
         "type": "html",
-        "include_patterns": ["CRP-PO", "PO/MT", "Preliminary", "Tentative Calendar"],
-        "exclude_patterns": ["Mains", "Interview", "Provisional Allotment"]
+        "include_patterns": [
+          "CRP-PO",
+          "PO/MT",
+          "Preliminary",
+          "Tentative Calendar"
+        ],
+        "exclude_patterns": [
+          "Mains",
+          "Interview",
+          "Provisional Allotment"
+        ]
       }
     ],
     "rss_fallback_query": "https://news.google.com/rss/search?q=(%22SBI+PO%22+OR+%22IBPS+PO%22)+prelims+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
     "rolling": false
+  },
+  "LIC_AAO_PRELIMS": {
+    "official_urls": [
+      {
+        "url": "https://licindia.in/web/guest/careers",
+        "type": "html",
+        "include_patterns": [
+          "AAO",
+          "Assistant Administrative Officer",
+          "Preliminary"
+        ],
+        "exclude_patterns": [
+          "Mains",
+          "Interview",
+          "Final Result"
+        ]
+      }
+    ],
+    "rss_fallback_query": "https://news.google.com/rss/search?q=%22LIC+AAO%22+prelims+exam+date+site:licindia.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "rolling": false,
+    "url": "https://licindia.in/careers",
+    "label": "LIC AAO Prelims"
+  },
+  "LIC_AAO_MAINS": {
+    "official_urls": [
+      {
+        "url": "https://licindia.in/web/guest/careers",
+        "type": "html",
+        "include_patterns": [
+          "AAO",
+          "Assistant Administrative Officer",
+          "Preliminary"
+        ],
+        "exclude_patterns": [
+          "Mains",
+          "Interview",
+          "Final Result"
+        ]
+      }
+    ],
+    "rss_fallback_query": "https://news.google.com/rss/search?q=%22LIC+AAO%22+prelims+exam+date+site:licindia.in+OR+site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "rolling": false,
+    "url": "https://licindia.in/careers",
+    "label": "LIC AAO Mains"
   }
 }
