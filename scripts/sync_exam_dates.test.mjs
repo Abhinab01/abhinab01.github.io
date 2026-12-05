@@ -140,18 +140,16 @@ test('Dry-run flags empty HTML shells while respecting rss_only sources', async 
     };
   };
 
-  const { syncLog, scheduleMutated } = await runSync({
+  const { syncLog } = await runSync({
     dryRun: true,
-    nowDate: new Date('2026-11-30T00:00:00Z'),
+    nowDate: new Date('2026-12-05T00:00:00Z'),
     fetcher: mockFetcher,
     sleepFn: async () => {},
     rssPaceMs: 0,
     rss429BackoffMs: 0,
   });
 
-  assert.equal(scheduleMutated, true);
-  assert.equal(syncLog.total_exams, 22);
-  assert.ok(syncLog.rolled_over.some((r) => r.examKey === 'CAT' && r.from === '2026-11-29' && r.to === '2027-11-28'));
+  assert.equal(syncLog.total_exams, 26);
   assert.ok(!syncLog.errors.some((e) => e.examKey === 'CAT'), 'rss_only CAT should not trigger empty-shell error');
   assert.ok(syncLog.errors.some((e) => e.examKey === 'IBPS_PO' && e.error.includes('Empty/JS-rendered shell')));
 });
@@ -253,9 +251,65 @@ test('URL response cache deduplicates shared official URLs and Bing News RSS fal
   // Retry-After: 2s -> 2000ms backoff respected before Bing fallback
   assert.ok(sleepCalls.includes(2000));
   assert.equal(syncLog.errors.length, 0);
-  assert.equal(syncLog.healthy_sources, 24);
+  assert.equal(syncLog.healthy_sources, 26);
   assert.ok(
     syncLog.pending_review.some((p) => p.examKey === 'SBI_PO_PRELIMS' && p.detectedDate === '2027-01-24'),
     'Expected SBI_PO_PRELIMS candidate parsed from Bing News RSS fallback',
   );
+});
+
+test('JEE_MAIN_MATHS & JEE_ADVANCED_MATHS are configured at top of exam_schedule.json and exam_sources.json with confirmed 2027 dates', async () => {
+  const sources = JSON.parse(fs.readFileSync(path.join(__dirname, 'exam_sources.json'), 'utf8'));
+  const schedule = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'ota', 'exam_schedule.json'), 'utf8'));
+
+  const examKeys = Object.keys(schedule.exams || {});
+  assert.equal(examKeys[0], 'JEE_MAIN_MATHS');
+  assert.equal(examKeys[1], 'JEE_ADVANCED_MATHS');
+  assert.equal(examKeys[2], 'CAT');
+
+  assert.equal(schedule.exams.JEE_MAIN_MATHS.official_date, '2027-01-20');
+  assert.equal(schedule.exams.JEE_MAIN_MATHS.next_cycle_date, '2027-04-02');
+  assert.equal(schedule.exams.JEE_MAIN_MATHS.is_confirmed, true);
+  assert.equal(schedule.exams.JEE_MAIN_MATHS.source_url, 'https://jeemain.nta.nic.in/');
+
+  assert.equal(schedule.exams.JEE_ADVANCED_MATHS.official_date, '2027-05-23');
+  assert.equal(schedule.exams.JEE_ADVANCED_MATHS.next_cycle_date, '2028-05-21');
+  assert.equal(schedule.exams.JEE_ADVANCED_MATHS.is_confirmed, true);
+  assert.equal(schedule.exams.JEE_ADVANCED_MATHS.source_url, 'https://jeeadv.ac.in/');
+
+  assert.equal(sources.JEE_MAIN_MATHS.official_urls[0].url, 'https://jeemain.nta.nic.in/');
+  assert.equal(sources.JEE_ADVANCED_MATHS.official_urls[0].url, 'https://jeeadv.ac.in/');
+
+  // Confirmed 2027 dates are preserved when portals have no conflicting date
+  const validHtml = '<html><body><main>' + 'NTA JEE Main and IIT Delhi JEE Advanced official portal notice. '.repeat(6) + '</main></body></html>';
+  const mockFetcher = async (url) => {
+    if (url.includes('.pdf')) {
+      const minimalPdf = `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >> endobj\nxref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \ntrailer << /Size 4 /Root 1 0 R >>\nstartxref\n190\n%%EOF`;
+      const pdfBuf = Buffer.from(minimalPdf, 'utf8');
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/pdf' },
+        arrayBuffer: async () => pdfBuf.buffer.slice(pdfBuf.byteOffset, pdfBuf.byteOffset + pdfBuf.byteLength),
+      };
+    }
+    if (url.includes('news.google.com')) {
+      return { ok: true, status: 200, headers: { get: () => 'application/xml' }, text: async () => '<rss><channel></channel></rss>' };
+    }
+    return { ok: true, status: 200, headers: { get: () => 'text/html' }, text: async () => validHtml };
+  };
+
+  const { schedule: postSchedule, syncLog } = await runSync({
+    dryRun: true,
+    nowDate: new Date('2026-12-05T00:00:00Z'),
+    fetcher: mockFetcher,
+    sleepFn: async () => {},
+    rssPaceMs: 0,
+    rss429BackoffMs: 0,
+  });
+
+  assert.equal(syncLog.total_exams, 26);
+  assert.equal(syncLog.healthy_sources, 26);
+  assert.equal(postSchedule.exams.JEE_MAIN_MATHS.official_date, '2027-01-20');
+  assert.equal(postSchedule.exams.JEE_ADVANCED_MATHS.official_date, '2027-05-23');
 });

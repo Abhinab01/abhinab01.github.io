@@ -1,4 +1,28 @@
 {
+  "JEE_MAIN_MATHS": {
+    "official_urls": [
+      {
+        "url": "https://jeemain.nta.nic.in/",
+        "type": "html",
+        "include_patterns": ["JEE (Main)", "JEE Main", "Session 1", "Session-1"],
+        "exclude_patterns": ["Session 2", "Session-2", "Answer Key", "Result", "Scorecard", "Admit Card"]
+      }
+    ],
+    "rss_fallback_query": "https://news.google.com/rss/search?q=%22JEE+Main+2027%22+Session+1+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
+    "rolling": false
+  },
+  "JEE_ADVANCED_MATHS": {
+    "official_urls": [
+      {
+        "url": "https://jeeadv.ac.in/",
+        "type": "html",
+        "include_patterns": ["JEE (Advanced)", "JEE Advanced", "IIT Delhi", "Paper 1"],
+        "exclude_patterns": ["Answer Key", "Result", "Scorecard", "Admit Card"]
+      }
+    ],
+    "rss_fallback_query": "https://news.google.com/rss/search?q=%22JEE+Advanced+2027%22+IIT+Delhi+exam+date&hl=en-IN&gl=IN&ceid=IN:en",
+    "rolling": false
+  },
   "CAT": {
     "official_urls": [
       {
