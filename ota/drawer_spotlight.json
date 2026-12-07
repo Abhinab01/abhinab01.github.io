@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "section_label": "MORE FROM MOCKBIRD",
+  "items": [
+    {
+      "id": "mockbird_playables",
+      "title": "MOCKBIRD Playables",
+      "subtitle": "Now live on Google Play",
+      "badge": "LIVE",
+      "emoji": "🎮",
+      "accent_hex": "#F59E0B",
+      "action_type": "rich_sheet",
+      "sheet_title": "MOCKBIRD Playables",
+      "sheet_body": "Take a sharp break with our standalone offline bird-flight and arcade experience — now live on Google Play.",
+      "highlights": [
+        "Now available on the Google Play Store",
+        "100% offline & zero subscriptions",
+        "Handcrafted flight mechanics & minimalist visuals"
+      ],
+      "cta_label": "Get on Google Play",
+      "external_url": "https://play.google.com/store/apps/details?id=com.mockbirdplayables.app"
+    }
+  ]
+}
