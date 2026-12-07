@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MOCKBIRD • Unlock 7 Days of PRO Free</title>
+  <style>
+    :root {
+      --bg: #090a0f;
+      --card: #12141e;
+      --border: #23273a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #181a28 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .code-box {
+      background: #0b0d14;
+      border: 1px dashed rgba(245, 158, 11, 0.45);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .code-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--gold-light);
+    }
+    .btn-copy {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      display: block;
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #000;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      padding: 15px 18px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25);
+    }
+    .hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">✨ MOCKBIRD Invite</div>
+    <h1>Unlock 7 Days of PRO Free</h1>
+    <p>You've been invited to MOCKBIRD — solve 5 questions after installing to unlock 7 Days of PRO (7 Gold Coins) for free!</p>
+
+    <div id="codeBox" class="code-box hidden">
+      <span id="codeText" class="code-val"></span>
+      <button type="button" id="copyBtn" class="btn-copy">Copy Code</button>
+    </div>
+
+    <a id="playCta" class="btn-primary" href="https://play.google.com/store/apps/details?id=com.mockbird.app">
+      Get MOCKBIRD on Google Play
+    </a>
+
+    <div id="redirectHint" class="hint hidden">Redirecting you to Google Play…</div>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var raw = (params.get('c') || '').trim().toUpperCase();
+      var valid = /^MB-[A-Z0-9]{5,8}$/.test(raw) ? raw : '';
+
+      var playUrl = 'https://play.google.com/store/apps/details?id=com.mockbird.app';
+      if (valid) {
+        playUrl += '&referrer=' + encodeURIComponent('ref=' + valid);
+        document.getElementById('codeText').textContent = valid;
+        document.getElementById('codeBox').classList.remove('hidden');
+      }
+
+      var cta = document.getElementById('playCta');
+      cta.href = playUrl;
+
+      var copyBtn = document.getElementById('copyBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          if (!valid) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(valid).then(function () {
+              copyBtn.textContent = 'Copied!';
+              setTimeout(function () { copyBtn.textContent = 'Copy Code'; }, 1800);
+            });
+          }
+        });
+      }
+
+      if (/Android/i.test(navigator.userAgent || '')) {
+        document.getElementById('redirectHint').classList.remove('hidden');
+        setTimeout(function () {
+          window.location.replace(playUrl);
+        }, 600);
+      }
+    })();
+  </script>
+</body>
+</html>
