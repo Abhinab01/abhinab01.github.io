@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "enabled": true,
+  "enabled": false,
   "section_label": "MORE FROM MOCKBIRD",
   "max_visible_in_drawer": 3,
   "overflow_label": "More from MOCKBIRD",
