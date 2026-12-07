@@ -150,14 +150,91 @@
     .add-panel { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
     .add-panel.show { display: block; }
     a { color: var(--accent); }
+
+    /* Top-level OTA Console Tabs */
+    .tab-bar {
+      display: flex; gap: 8px; margin-bottom: 14px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .tab-btn {
+      padding: 8px 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-weight: 800; font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent); color: var(--accent-fg); border-color: transparent;
+    }
+
+    /* Drawer Spotlight Tab (isolated spotlight* styles) */
+    .spotlight-grid {
+      display: grid; grid-template-columns: minmax(320px, 1.15fr) minmax(300px, 0.85fr); gap: 14px;
+    }
+    @media (max-width: 900px) { .spotlight-grid { grid-template-columns: 1fr; } }
+    .spotlight-switch {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2);
+      cursor: pointer; user-select: none; font-weight: 800; font-size: 0.82rem;
+    }
+    .spotlight-switch .dot { width: 9px; height: 9px; border-radius: 999px; background: var(--muted); }
+    .spotlight-switch.live { border-color: var(--ok); background: rgba(16, 185, 129, 0.14); color: var(--ok); }
+    .spotlight-switch.live .dot { background: var(--ok); }
+    .spotlight-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .spotlight-chip {
+      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      background: var(--surface-2); border: 1px solid var(--border); cursor: pointer; color: var(--text);
+    }
+    .spotlight-chip.active { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+    .spotlight-seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .spotlight-seg button {
+      border: none; background: transparent; color: var(--muted);
+      padding: 7px 6px; border-radius: 7px; font-weight: 700; font-size: 0.78rem; cursor: pointer;
+    }
+    .spotlight-seg button.active { background: var(--accent); color: var(--accent-fg); }
+    .spotlight-item-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-top: 10px;
+    }
+    .spotlight-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .spotlight-warn {
+      margin-top: 6px; padding: 6px 9px; border-radius: 8px;
+      background: rgba(239, 68, 68, 0.12); border: 1px solid var(--danger);
+      color: var(--danger); font-size: 0.76rem; font-weight: 700;
+    }
+    .spotlight-preview {
+      border-radius: 18px; overflow: hidden; border: 1px solid var(--border);
+    }
+    .spotlight-preview.light { background: #ffffff; color: #0f172a; }
+    .spotlight-preview.dark { background: #1e1e2c; color: #f8fafc; }
+    .spotlight-drawer-mock { padding: 16px 14px 18px; }
+    .spotlight-profile-mock {
+      display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+      border-radius: 12px; margin-bottom: 10px; font-size: 0.82rem;
+    }
+    .spotlight-preview.light .spotlight-profile-mock { background: #f1f5f9; border: 1px solid rgba(0,0,0,0.06); }
+    .spotlight-preview.dark .spotlight-profile-mock { background: #131b2e; border: 1px solid rgba(255,255,255,0.10); }
+    .spotlight-tile {
+      display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+      border-radius: 12px; margin-bottom: 6px; cursor: pointer; border: 1px solid;
+    }
+    .spotlight-badge {
+      font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.05em;
+    }
+    .spotlight-sheet-mock {
+      margin: 12px; padding: 14px; border-radius: 16px; border: 1px solid rgba(148,163,184,0.25);
+    }
+    .spotlight-preview.light .spotlight-sheet-mock { background: #fffdf9; color: #0f172a; }
+    .spotlight-preview.dark .spotlight-sheet-mock { background: #15192b; color: #f8fafc; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>MOCKBIRD OTA Exam Schedule Console</h1>
-        <div class="subtitle">Zero-cost GitHub Pages endpoint &bull; <code>abhinab01.github.io/ota/exam_schedule.json</code></div>
+        <h1>MOCKBIRD OTA Console</h1>
+        <div class="subtitle">Zero-cost GitHub Pages endpoint &bull; <code>abhinab01.github.io/ota/</code></div>
       </div>
       <div class="row">
         <span id="modeBadge" class="pill pill-warn">Read-Only Preview</span>
@@ -166,6 +243,12 @@
     </header>
 
     <div id="alertBanner" class="banner"></div>
+
+    <!-- Top-Level Tab Bar -->
+    <nav class="tab-bar" role="tablist">
+      <button id="tabBtnExams" class="tab-btn active" type="button" role="tab" aria-selected="true">Exam Schedule</button>
+      <button id="tabBtnSpotlight" class="tab-btn" type="button" role="tab" aria-selected="false">Drawer Spotlight</button>
+    </nav>
 
     <!-- GitHub Auth & Target Panel -->
     <section class="panel">
@@ -202,6 +285,8 @@
       </div>
     </section>
 
+    <!-- Tab 1: Exam Schedule (ota/exam_schedule.json) -->
+    <div id="tabExamsPanel">
     <!-- Status & Action Bar -->
     <section class="panel">
       <div class="status-strip">
@@ -269,6 +354,73 @@
 
     <!-- Exam Cards -->
     <section id="cardsGrid" class="cards"></section>
+    </div>
+
+    <!-- Tab 2: Drawer Spotlight (ota/drawer_spotlight.json) -->
+    <div id="tabSpotlightPanel" style="display: none;">
+      <section class="panel">
+        <div class="status-strip">
+          <div class="row">
+            <div>
+              <label>Master Switch</label>
+              <div id="spotlightMasterSwitch" class="spotlight-switch" role="switch" aria-checked="false" tabindex="0">
+                <span class="dot"></span>
+                <span id="spotlightMasterSwitchText">HIDDEN (OFF)</span>
+              </div>
+            </div>
+            <div style="min-width: 210px;">
+              <label for="spotlightSectionLabel">Section Label</label>
+              <input id="spotlightSectionLabel" type="text" value="MORE FROM MOCKBIRD" />
+            </div>
+          </div>
+          <div class="row">
+            <button id="spotlightLoadLiveBtn" class="btn btn-primary" type="button">Load Live JSON</button>
+            <button id="spotlightCopyBtn" class="btn" type="button">Copy JSON</button>
+            <button id="spotlightDownloadBtn" class="btn" type="button">Download JSON</button>
+            <button id="spotlightPublishBtn" class="btn btn-ok" type="button">Publish drawer_spotlight.json Live</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="spotlight-grid">
+        <div>
+          <section class="panel">
+            <label>Quick-Add Presets (Max 3 Active Items)</label>
+            <div class="row">
+              <button id="spotlightAddPlayablesBtn" class="btn" type="button">+ MOCKBIRD Playables</button>
+              <button id="spotlightAddExternalBtn" class="btn" type="button">+ New App / Store Link</button>
+              <button id="spotlightAddInternalBtn" class="btn" type="button">+ In-App Feature Jump</button>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="row">
+              <strong style="font-size: 0.92rem;">Spotlight Items (<span id="spotlightItemCount">0</span>/3)</strong>
+              <div class="spacer"></div>
+              <span class="subtitle">Target: <code>ota/drawer_spotlight.json</code></span>
+            </div>
+            <div id="spotlightItemsContainer"></div>
+          </section>
+        </div>
+
+        <div>
+          <section class="panel">
+            <div class="row" style="margin-bottom: 10px;">
+              <strong style="font-size: 0.92rem;">Live Drawer &amp; Sheet Preview</strong>
+              <div class="spacer"></div>
+              <button id="spotlightPreviewThemeBtn" class="btn" type="button">Theme: Light</button>
+              <button id="spotlightPreviewModeBtn" class="btn" type="button">View: Side Drawer</button>
+            </div>
+            <div id="spotlightPreviewShell" class="spotlight-preview light"></div>
+          </section>
+          <section class="panel">
+            <details>
+              <summary style="cursor:pointer; font-weight:700; font-size:0.84rem;">JSON Inspector (<code>drawer_spotlight.json</code>)</summary>
+              <pre id="spotlightJsonOutput"></pre>
+            </details>
+          </section>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -816,6 +968,529 @@
         connectAndLoad();
       } else {
         loadReadOnlyFallback();
+      }
+    })();
+
+    // Isolated Drawer Spotlight Controller (ota/drawer_spotlight.json only)
+    (() => {
+      const SPOTLIGHT_LIVE_URL = 'https://abhinab01.github.io/ota/drawer_spotlight.json';
+      const SPOTLIGHT_FILE_PATH = 'ota/drawer_spotlight.json';
+      const EMOJI_PICKS = ['🎮', '🎬', '📱', '🚀', '✨', '📚'];
+      const BADGE_PICKS = ['LIVE', 'NEW', 'FREE', 'UPDATE'];
+      const INTERNAL_ROUTES = ['maths_lab', 'settings', 'vault', 'analytics', 'starfield'];
+
+      const el = (id) => document.getElementById(id);
+      let spotlightLoadedOnce = false;
+      let previewDark = false;
+      let previewSheetIdx = null;
+      let spotlightState = {
+        schema_version: 1,
+        enabled: false,
+        section_label: 'MORE FROM MOCKBIRD',
+        items: [],
+      };
+
+      function showSpotlightBanner(type, html) {
+        const b = el('alertBanner');
+        b.className = `banner show ${type}`;
+        b.innerHTML = html;
+      }
+
+      function esc(v) {
+        return String(v ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      function isSafeHttps(url) {
+        if (!url || !url.trim()) return true;
+        return /^https:\/\/[^\s]+$/i.test(url.trim());
+      }
+
+      function toLocalInput(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      }
+
+      function makePlayablesItem() {
+        return {
+          id: 'mockbird_playables',
+          title: 'MOCKBIRD Playables',
+          subtitle: 'Now live on Google Play',
+          badge: 'LIVE',
+          emoji: '🎮',
+          accent_hex: '#F59E0B',
+          action_type: 'rich_sheet',
+          sheet_title: 'MOCKBIRD Playables',
+          sheet_body: 'Take a sharp break with our standalone offline bird-flight and arcade experience — now live on Google Play.',
+          highlights: [
+            'Now available on the Google Play Store',
+            '100% offline & zero subscriptions',
+            'Handcrafted flight mechanics & minimalist visuals',
+          ],
+          cta_label: 'Get on Google Play',
+          external_url: 'https://play.google.com/store/apps/details?id=com.mockbirdplayables.app',
+          internal_route: '',
+          expires_at: '',
+        };
+      }
+
+      function makeExternalItem() {
+        const n = spotlightState.items.length + 1;
+        return {
+          id: `spotlight_app_${n}`,
+          title: 'New App',
+          subtitle: 'Available now',
+          badge: 'NEW',
+          emoji: '📱',
+          accent_hex: '#6366F1',
+          action_type: 'external_url',
+          sheet_title: '',
+          sheet_body: '',
+          highlights: [],
+          cta_label: 'Open Link',
+          external_url: 'https://play.google.com/store/apps/details?id=com.mockbirdplayables.app',
+          internal_route: '',
+          expires_at: '',
+        };
+      }
+
+      function makeInternalItem() {
+        const n = spotlightState.items.length + 1;
+        return {
+          id: `spotlight_jump_${n}`,
+          title: 'Explore Maths Lab',
+          subtitle: 'Interactive visual sandboxes',
+          badge: 'FREE',
+          emoji: '✨',
+          accent_hex: '#10B981',
+          action_type: 'internal_route',
+          sheet_title: '',
+          sheet_body: '',
+          highlights: [],
+          cta_label: '',
+          external_url: '',
+          internal_route: 'maths_lab',
+          expires_at: '',
+        };
+      }
+
+      function buildExportManifest() {
+        return {
+          schema_version: 1,
+          enabled: !!spotlightState.enabled,
+          ...(spotlightState.section_label.trim() ? { section_label: spotlightState.section_label.trim() } : {}),
+          items: spotlightState.items.slice(0, 3).map((it) => {
+            const out = {
+              id: (it.id || 'item').trim(),
+              title: (it.title || 'Untitled').trim(),
+            };
+            if (it.subtitle?.trim()) out.subtitle = it.subtitle.trim();
+            if (it.badge?.trim()) out.badge = it.badge.trim();
+            if (it.emoji?.trim()) out.emoji = it.emoji.trim();
+            if (it.accent_hex?.trim()) out.accent_hex = it.accent_hex.trim();
+            out.action_type = it.action_type || 'rich_sheet';
+            if (out.action_type === 'rich_sheet') {
+              if (it.sheet_title?.trim()) out.sheet_title = it.sheet_title.trim();
+              if (it.sheet_body?.trim()) out.sheet_body = it.sheet_body.trim();
+              const hl = (it.highlights || []).map((s) => s.trim()).filter(Boolean);
+              if (hl.length) out.highlights = hl;
+              if (it.cta_label?.trim()) out.cta_label = it.cta_label.trim();
+              if (it.external_url?.trim()) out.external_url = it.external_url.trim();
+            } else if (out.action_type === 'external_url') {
+              if (it.external_url?.trim()) out.external_url = it.external_url.trim();
+            } else if (out.action_type === 'internal_route') {
+              if (it.internal_route?.trim()) out.internal_route = it.internal_route.trim();
+            }
+            if (it.expires_at?.trim()) {
+              const dt = new Date(it.expires_at);
+              if (!Number.isNaN(dt.getTime())) out.expires_at = dt.toISOString();
+            }
+            return out;
+          }),
+        };
+      }
+
+      function validateSpotlight(manifest) {
+        const errors = [];
+        if (manifest.schema_version !== 1) errors.push('schema_version must be 1');
+        if (manifest.items.length > 3) errors.push('Maximum 3 spotlight items allowed');
+        for (const it of manifest.items) {
+          if (!it.id) errors.push('Every item needs an id');
+          if (!it.title) errors.push('Every item needs a title');
+          if (it.external_url && !isSafeHttps(it.external_url)) {
+            errors.push(`Item "${it.title}" URL must start with https://`);
+          }
+        }
+        return errors;
+      }
+
+      function renderSpotlightAll() {
+        const sw = el('spotlightMasterSwitch');
+        sw.className = 'spotlight-switch' + (spotlightState.enabled ? ' live' : '');
+        sw.setAttribute('aria-checked', String(spotlightState.enabled));
+        el('spotlightMasterSwitchText').textContent = spotlightState.enabled ? 'LIVE (ON)' : 'HIDDEN (OFF)';
+        el('spotlightSectionLabel').value = spotlightState.section_label;
+        el('spotlightItemCount').textContent = String(spotlightState.items.length);
+        renderSpotlightItems();
+        renderSpotlightPreview();
+        el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2);
+      }
+
+      function renderSpotlightItems() {
+        const container = el('spotlightItemsContainer');
+        container.innerHTML = '';
+        if (!spotlightState.items.length) {
+          container.innerHTML = '<p class="subtitle" style="margin-top:10px;">No spotlight items yet. Click a Quick-Add preset above.</p>';
+          return;
+        }
+        spotlightState.items.forEach((it, idx) => {
+          const card = document.createElement('div');
+          card.className = 'spotlight-item-card';
+
+          const header = document.createElement('div');
+          header.className = 'row';
+          header.innerHTML = `<strong>${esc(it.emoji || '✨')} ${esc(it.title || 'Untitled')}</strong><div class="spacer"></div>`;
+          const upBtn = document.createElement('button'); upBtn.className = 'btn'; upBtn.type = 'button'; upBtn.textContent = '↑'; upBtn.disabled = idx === 0;
+          upBtn.onclick = () => { [spotlightState.items[idx - 1], spotlightState.items[idx]] = [spotlightState.items[idx], spotlightState.items[idx - 1]]; renderSpotlightAll(); };
+          const downBtn = document.createElement('button'); downBtn.className = 'btn'; downBtn.type = 'button'; downBtn.textContent = '↓'; downBtn.disabled = idx === spotlightState.items.length - 1;
+          downBtn.onclick = () => { [spotlightState.items[idx + 1], spotlightState.items[idx]] = [spotlightState.items[idx], spotlightState.items[idx + 1]]; renderSpotlightAll(); };
+          const dupBtn = document.createElement('button'); dupBtn.className = 'btn'; dupBtn.type = 'button'; dupBtn.textContent = 'Duplicate'; dupBtn.disabled = spotlightState.items.length >= 3;
+          dupBtn.onclick = () => { spotlightState.items.push(JSON.parse(JSON.stringify({ ...it, id: `${it.id}_copy` }))); renderSpotlightAll(); };
+          const delBtn = document.createElement('button'); delBtn.className = 'btn btn-danger'; delBtn.type = 'button'; delBtn.textContent = 'Delete';
+          delBtn.onclick = () => { spotlightState.items.splice(idx, 1); if (previewSheetIdx === idx) previewSheetIdx = null; renderSpotlightAll(); };
+          header.append(upBtn, downBtn, dupBtn, delBtn);
+          card.append(header);
+
+          const body = document.createElement('div');
+          body.style.marginTop = '10px';
+          body.innerHTML = `
+            <div class="spotlight-two-col">
+              <div><label>Item ID</label><input data-sf="id" type="text" value="${esc(it.id)}" /></div>
+              <div><label>Title</label><input data-sf="title" type="text" value="${esc(it.title)}" /></div>
+              <div><label>Subtitle</label><input data-sf="subtitle" type="text" value="${esc(it.subtitle)}" /></div>
+              <div><label>Badge</label><input data-sf="badge" type="text" value="${esc(it.badge)}" />
+                <div class="spotlight-chips">${BADGE_PICKS.map((b) => `<span class="spotlight-chip ${it.badge === b ? 'active' : ''}" data-sbadge="${b}">${b}</span>`).join('')}</div>
+              </div>
+              <div><label>Emoji</label><input data-sf="emoji" type="text" value="${esc(it.emoji)}" />
+                <div class="spotlight-chips">${EMOJI_PICKS.map((em) => `<span class="spotlight-chip ${it.emoji === em ? 'active' : ''}" data-semoji="${em}">${em}</span>`).join('')}</div>
+              </div>
+              <div><label>Accent Color</label>
+                <div class="row">
+                  <input data-sf="colorPicker" type="color" value="${/^#[0-9A-Fa-f]{6}$/.test(it.accent_hex || '') ? it.accent_hex : '#F59E0B'}" style="width:42px;height:34px;padding:2px;" />
+                  <input data-sf="accent_hex" type="text" value="${esc(it.accent_hex)}" style="flex:1;" />
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label>Action Type</label>
+              <div class="spotlight-seg">
+                <button type="button" class="${it.action_type === 'rich_sheet' ? 'active' : ''}" data-sact="rich_sheet">Showcase Sheet</button>
+                <button type="button" class="${it.action_type === 'external_url' ? 'active' : ''}" data-sact="external_url">Direct Link</button>
+                <button type="button" class="${it.action_type === 'internal_route' ? 'active' : ''}" data-sact="internal_route">App Screen</button>
+              </div>
+            </div>
+          `;
+
+          if (it.action_type === 'rich_sheet') {
+            const sheetDiv = document.createElement('div');
+            sheetDiv.style.marginTop = '10px';
+            sheetDiv.innerHTML = `
+              <div class="spotlight-two-col">
+                <div><label>Sheet Title</label><input data-sf="sheet_title" type="text" value="${esc(it.sheet_title)}" /></div>
+                <div><label>CTA Button Label</label><input data-sf="cta_label" type="text" value="${esc(it.cta_label)}" /></div>
+              </div>
+              <div style="margin-top:8px;"><label>Description Body</label><textarea data-sf="sheet_body">${esc(it.sheet_body)}</textarea></div>
+              <div style="margin-top:8px;"><label>HTTPS URL</label><input data-sf="external_url" type="text" value="${esc(it.external_url)}" />
+                ${!isSafeHttps(it.external_url) ? '<div class="spotlight-warn">URL must start with https://</div>' : ''}
+              </div>
+              <div style="margin-top:8px;"><label>Highlights</label><div data-shl-list></div><button type="button" class="btn" data-sadd-hl style="margin-top:6px;">+ Add bullet</button></div>
+            `;
+            body.append(sheetDiv);
+          } else if (it.action_type === 'external_url') {
+            const urlDiv = document.createElement('div');
+            urlDiv.style.marginTop = '10px';
+            urlDiv.innerHTML = `<label>HTTPS URL</label><input data-sf="external_url" type="text" value="${esc(it.external_url)}" />
+              ${!isSafeHttps(it.external_url) ? '<div class="spotlight-warn">URL must start with https://</div>' : ''}`;
+            body.append(urlDiv);
+          } else {
+            const routeDiv = document.createElement('div');
+            routeDiv.style.marginTop = '10px';
+            routeDiv.innerHTML = `<label>Internal Route</label><select data-sf="internal_route" style="width:100%;padding:8px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);">${INTERNAL_ROUTES.map((r) => `<option value="${r}" ${it.internal_route === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`;
+            body.append(routeDiv);
+          }
+
+          const expDiv = document.createElement('div');
+          expDiv.style.marginTop = '10px';
+          expDiv.innerHTML = `<label>Auto-Expire At (Optional UTC)</label><input data-sf="expires_at" type="datetime-local" value="${esc(toLocalInput(it.expires_at))}" style="width:100%;padding:8px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);" />`;
+          body.append(expDiv);
+
+          card.append(body);
+          container.append(card);
+
+          card.querySelectorAll('[data-sf]').forEach((inp) => {
+            const f = inp.getAttribute('data-sf');
+            inp.addEventListener('input', () => {
+              if (f === 'colorPicker') {
+                it.accent_hex = inp.value.toUpperCase();
+              } else {
+                it[f] = inp.value;
+              }
+              renderSpotlightPreview();
+              el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2);
+            });
+            if (f === 'external_url') {
+              inp.addEventListener('change', () => renderSpotlightAll());
+            }
+          });
+          card.querySelectorAll('[data-sbadge]').forEach((c) => { c.onclick = () => { it.badge = c.getAttribute('data-sbadge'); renderSpotlightAll(); }; });
+          card.querySelectorAll('[data-semoji]').forEach((c) => { c.onclick = () => { it.emoji = c.getAttribute('data-semoji'); renderSpotlightAll(); }; });
+          card.querySelectorAll('[data-sact]').forEach((b) => { b.onclick = () => { it.action_type = b.getAttribute('data-sact'); renderSpotlightAll(); }; });
+
+          const hlList = card.querySelector('[data-shl-list]');
+          if (hlList) {
+            (it.highlights || []).forEach((h, hIdx) => {
+              const r = document.createElement('div');
+              r.className = 'row'; r.style.marginTop = '6px';
+              const hi = document.createElement('input'); hi.type = 'text'; hi.value = h; hi.style.flex = '1';
+              hi.oninput = () => { it.highlights[hIdx] = hi.value; renderSpotlightPreview(); el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2); };
+              const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn btn-danger'; rm.textContent = '✕';
+              rm.onclick = () => { it.highlights.splice(hIdx, 1); renderSpotlightAll(); };
+              r.append(hi, rm);
+              hlList.append(r);
+            });
+            card.querySelector('[data-sadd-hl]').onclick = () => {
+              it.highlights = it.highlights || [];
+              it.highlights.push('New highlight');
+              renderSpotlightAll();
+            };
+          }
+        });
+      }
+
+      function renderSpotlightPreview() {
+        const shell = el('spotlightPreviewShell');
+        shell.className = 'spotlight-preview ' + (previewDark ? 'dark' : 'light');
+        el('spotlightPreviewThemeBtn').textContent = 'Theme: ' + (previewDark ? 'Dark' : 'Light');
+        el('spotlightPreviewModeBtn').textContent = 'View: ' + (previewSheetIdx !== null ? 'Showcase Sheet' : 'Side Drawer');
+
+        const manifest = buildExportManifest();
+        const activeItems = manifest.items.filter((it) => !it.expires_at || new Date(it.expires_at) > new Date());
+        const isLive = manifest.enabled && activeItems.length > 0;
+
+        if (previewSheetIdx !== null && activeItems[previewSheetIdx]) {
+          const it = activeItems[previewSheetIdx];
+          const accent = it.accent_hex || '#F59E0B';
+          shell.innerHTML = `
+            <div class="spotlight-sheet-mock">
+              <div class="row">
+                <div style="width:38px;height:38px;border-radius:10px;background:${accent}28;display:grid;place-items:center;font-size:18px;">${esc(it.emoji || '🎮')}</div>
+                <div style="flex:1;">
+                  <div class="row"><strong>${esc(it.sheet_title || it.title)}</strong>${it.badge ? `<span class="spotlight-badge" style="background:${accent}28;color:${accent};">${esc(it.badge)}</span>` : ''}</div>
+                  ${it.subtitle ? `<div class="subtitle">${esc(it.subtitle)}</div>` : ''}
+                </div>
+                <button type="button" class="btn" id="spotlightCloseSheetPreview">✕</button>
+              </div>
+              ${it.sheet_body ? `<p style="font-size:0.82rem;opacity:0.82;">${esc(it.sheet_body)}</p>` : ''}
+              ${(it.highlights && it.highlights.length) ? `<div style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(148,163,184,0.12);font-size:0.78rem;">${it.highlights.map((h) => `<div style="margin:3px 0;">✅ ${esc(h)}</div>`).join('')}</div>` : ''}
+              ${it.external_url ? `<div style="margin-top:12px;padding:10px;border-radius:10px;background:${accent};color:#000;text-align:center;font-weight:800;font-size:0.84rem;">${esc(it.cta_label || 'Get on Google Play')}</div>` : ''}
+            </div>
+          `;
+          const closeBtn = el('spotlightCloseSheetPreview');
+          if (closeBtn) closeBtn.onclick = () => { previewSheetIdx = null; renderSpotlightPreview(); };
+          return;
+        }
+
+        let slotHtml = '';
+        if (isLive) {
+          slotHtml += manifest.section_label ? `<div style="font-size:0.65rem;font-weight:800;letter-spacing:0.08em;opacity:0.58;margin:4px 4px 6px;">${esc(manifest.section_label)}</div>` : '';
+          activeItems.forEach((it, idx) => {
+            const accent = it.accent_hex || '#F59E0B';
+            slotHtml += `
+              <div class="spotlight-tile" data-sopen-sheet="${idx}" style="border-color:${accent}55;background:${accent}1c;">
+                <span style="font-size:16px;">${esc(it.emoji || '✨')}</span>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:800;font-size:0.84rem;">${esc(it.title)}</div>
+                  ${it.subtitle ? `<div style="font-size:0.72rem;opacity:0.72;">${esc(it.subtitle)}</div>` : ''}
+                </div>
+                ${it.badge ? `<span class="spotlight-badge" style="background:${accent}33;color:${accent};">${esc(it.badge)}</span>` : ''}
+                <span style="opacity:0.55;">›</span>
+              </div>
+            `;
+          });
+          slotHtml += '<div style="height:1px;margin:8px 4px;background:currentColor;opacity:0.14;"></div>';
+        }
+
+        shell.innerHTML = `
+          <div class="spotlight-drawer-mock">
+            <div style="font-family:Georgia,serif;font-size:1.35rem;font-weight:900;margin-bottom:8px;">Discover</div>
+            <div class="spotlight-profile-mock">
+              <div style="width:30px;height:30px;border-radius:999px;background:#4f46e5;color:#fff;display:grid;place-items:center;font-weight:800;font-size:0.78rem;">O</div>
+              <div style="flex:1;"><strong>Owner</strong><div style="font-size:0.68rem;opacity:0.65;">Owner Profile</div></div>
+              <span style="font-size:0.72rem;font-weight:700;color:#818cf8;">Switch</span>
+            </div>
+            ${slotHtml}
+            <div style="padding:8px 6px;font-weight:700;font-size:0.84rem;">🏠 Dashboard</div>
+            <div style="padding:8px 6px;font-weight:700;font-size:0.84rem;">🎯 Practice Mode</div>
+            <div style="padding:8px 6px;font-weight:700;font-size:0.84rem;">📂 Vault (Bookmarks)</div>
+          </div>
+        `;
+        shell.querySelectorAll('[data-sopen-sheet]').forEach((tile) => {
+          tile.onclick = () => {
+            const idx = Number(tile.getAttribute('data-sopen-sheet'));
+            if (activeItems[idx]?.action_type === 'rich_sheet') {
+              previewSheetIdx = idx;
+              renderSpotlightPreview();
+            }
+          };
+        });
+      }
+
+      async function spotlightLoadLive() {
+        try {
+          const res = await fetch(`${SPOTLIGHT_LIVE_URL}?ts=${Date.now()}`, { cache: 'no-store' });
+          if (res.status === 404) {
+            showSpotlightBanner('info', '<span>Not published on abhinab01.github.io yet — ready for initial publish.</span>');
+            return;
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          spotlightState = {
+            schema_version: 1,
+            enabled: !!data.enabled,
+            section_label: data.section_label || 'MORE FROM MOCKBIRD',
+            items: Array.isArray(data.items) ? data.items.slice(0, 3) : [],
+          };
+          renderSpotlightAll();
+          showSpotlightBanner('success', `<span>Loaded live <code>drawer_spotlight.json</code> (${spotlightState.enabled ? 'LIVE' : 'HIDDEN'}).</span>`);
+        } catch (err) {
+          showSpotlightBanner('error', `<span>Could not load live drawer_spotlight.json: ${esc(err.message)}</span>`);
+        }
+      }
+
+      async function spotlightPublishUpdate() {
+        const manifest = buildExportManifest();
+        const errs = validateSpotlight(manifest);
+        if (errs.length) {
+          showSpotlightBanner('error', `<span>${errs.map(esc).join('<br>')}</span>`);
+          return;
+        }
+        const owner = el('ghOwner').value.trim();
+        const repo = el('ghRepo').value.trim();
+        const branch = el('ghBranch').value.trim();
+        const token = el('ghToken').value.trim();
+        if (!token) {
+          showSpotlightBanner('error', '<span>Please enter your GitHub Fine-Grained PAT in the top Auth panel first.</span>');
+          return;
+        }
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${SPOTLIGHT_FILE_PATH}`;
+        const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+        el('spotlightPublishBtn').disabled = true;
+        try {
+          let sha = null;
+          const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
+          if (getRes.status === 404) {
+            sha = null;
+          } else if (getRes.ok) {
+            const existing = await getRes.json();
+            sha = existing.sha ?? null;
+          } else {
+            const errData = await getRes.json().catch(() => ({}));
+            throw new Error(errData.message || `GET ${getRes.status}`);
+          }
+          const formatted = JSON.stringify(manifest, null, 2) + '\n';
+          const putPayload = {
+            message: `chore(ota): update ${SPOTLIGHT_FILE_PATH} (${manifest.enabled ? 'LIVE' : 'HIDDEN'})`,
+            content: utf8ToBase64(formatted),
+            branch,
+          };
+          if (sha) putPayload.sha = sha;
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers: { ...headers, 'Content-Type': 'application/json' },
+            body: JSON.stringify(putPayload),
+          });
+          const putData = await putRes.json();
+          if (!putRes.ok) throw new Error(putData.message || `HTTP ${putRes.status}`);
+          const commitUrl = putData.commit?.html_url || '#';
+          showSpotlightBanner('success', `<span>Published <code>drawer_spotlight.json</code> (${manifest.enabled ? 'LIVE' : 'HIDDEN'})! <a href="${escapeAttr(commitUrl)}" target="_blank" rel="noopener">View Commit</a></span>`);
+        } catch (err) {
+          showSpotlightBanner('error', `<span>Spotlight publish failed: ${esc(err.message)}</span>`);
+        } finally {
+          el('spotlightPublishBtn').disabled = false;
+        }
+      }
+
+      function switchTab(tab) {
+        const isSpotlight = tab === 'spotlight';
+        el('tabExamsPanel').style.display = isSpotlight ? 'none' : 'block';
+        el('tabSpotlightPanel').style.display = isSpotlight ? 'block' : 'none';
+        el('tabBtnExams').classList.toggle('active', !isSpotlight);
+        el('tabBtnSpotlight').classList.toggle('active', isSpotlight);
+        el('tabBtnExams').setAttribute('aria-selected', String(!isSpotlight));
+        el('tabBtnSpotlight').setAttribute('aria-selected', String(isSpotlight));
+        if (history.replaceState) {
+          history.replaceState(null, '', isSpotlight ? '#spotlight' : '#exams');
+        }
+        if (isSpotlight && !spotlightLoadedOnce) {
+          spotlightLoadedOnce = true;
+          spotlightLoadLive();
+        }
+      }
+
+      el('tabBtnExams').addEventListener('click', () => switchTab('exams'));
+      el('tabBtnSpotlight').addEventListener('click', () => switchTab('spotlight'));
+      el('spotlightMasterSwitch').addEventListener('click', () => { spotlightState.enabled = !spotlightState.enabled; renderSpotlightAll(); });
+      el('spotlightSectionLabel').addEventListener('input', (e) => { spotlightState.section_label = e.target.value; renderSpotlightPreview(); el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2); });
+      el('spotlightAddPlayablesBtn').addEventListener('click', () => { if (spotlightState.items.length < 3) { spotlightState.items.push(makePlayablesItem()); renderSpotlightAll(); } });
+      el('spotlightAddExternalBtn').addEventListener('click', () => { if (spotlightState.items.length < 3) { spotlightState.items.push(makeExternalItem()); renderSpotlightAll(); } });
+      el('spotlightAddInternalBtn').addEventListener('click', () => { if (spotlightState.items.length < 3) { spotlightState.items.push(makeInternalItem()); renderSpotlightAll(); } });
+      el('spotlightPreviewThemeBtn').addEventListener('click', () => { previewDark = !previewDark; renderSpotlightPreview(); });
+      el('spotlightPreviewModeBtn').addEventListener('click', () => { previewSheetIdx = previewSheetIdx === null && spotlightState.items.length ? 0 : null; renderSpotlightPreview(); });
+      el('spotlightLoadLiveBtn').addEventListener('click', spotlightLoadLive);
+      el('spotlightPublishBtn').addEventListener('click', spotlightPublishUpdate);
+      el('spotlightCopyBtn').addEventListener('click', async () => {
+        await navigator.clipboard.writeText(JSON.stringify(buildExportManifest(), null, 2));
+        showSpotlightBanner('success', '<span>Copied <code>drawer_spotlight.json</code> to clipboard.</span>');
+      });
+      el('spotlightDownloadBtn').addEventListener('click', () => {
+        const manifest = buildExportManifest();
+        const errs = validateSpotlight(manifest);
+        if (errs.length) {
+          showSpotlightBanner('error', `<span>${errs.map(esc).join('<br>')}</span>`);
+          return;
+        }
+        const blob = new Blob([JSON.stringify(manifest, null, 2) + '\n'], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'drawer_spotlight.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      function escapeAttr(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      // Seed default preview & honor #spotlight hash
+      spotlightState.items = [makePlayablesItem()];
+      renderSpotlightAll();
+      if (window.location.hash === '#spotlight') {
+        switchTab('spotlight');
       }
     })();
   </script>
