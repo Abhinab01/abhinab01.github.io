@@ -385,6 +385,7 @@
             <button id="spotlightLoadLiveBtn" class="btn btn-primary" type="button">Load Live JSON</button>
             <button id="spotlightCopyBtn" class="btn" type="button">Copy JSON</button>
             <button id="spotlightDownloadBtn" class="btn" type="button">Download JSON</button>
+            <span id="spotlightDirtyPill" class="pill pill-warn" style="display: none;">Unpublished changes — click Publish to push live</span>
             <button id="spotlightPublishBtn" class="btn btn-ok" type="button">Publish drawer_spotlight.json Live</button>
           </div>
         </div>
@@ -1003,7 +1004,16 @@
 
       const el = (id) => document.getElementById(id);
       let spotlightLoadedOnce = false;
+      let spotlightDirty = false;
       let previewDark = false;
+
+      function setSpotlightDirty(isDirty) {
+        spotlightDirty = !!isDirty;
+        const pill = el('spotlightDirtyPill');
+        if (pill) {
+          pill.style.display = spotlightDirty ? 'inline-flex' : 'none';
+        }
+      }
       let previewSheetIdx = null;
       let spotlightState = {
         schema_version: 2,
@@ -1659,6 +1669,7 @@
             items: Array.isArray(data.items) ? data.items.slice(0, 20) : [],
           };
           renderSpotlightAll();
+          setSpotlightDirty(false);
           showSpotlightBanner('success', `<span>Loaded live <code>drawer_spotlight.json</code> (${spotlightState.enabled ? 'LIVE' : 'HIDDEN'}).</span>`);
         } catch (err) {
           showSpotlightBanner('error', `<span>Could not load live drawer_spotlight.json: ${esc(err.message)}</span>`);
@@ -1710,7 +1721,9 @@
           const putData = await putRes.json();
           if (!putRes.ok) throw new Error(putData.message || `HTTP ${putRes.status}`);
           const commitUrl = putData.commit?.html_url || '#';
-          showSpotlightBanner('success', `<span>Published <code>drawer_spotlight.json</code> (${manifest.enabled ? 'LIVE' : 'HIDDEN'})! <a href="${escapeAttr(commitUrl)}" target="_blank" rel="noopener">View Commit</a></span>`);
+          const shortSha = (putData.commit?.sha || '').slice(0, 7) || 'ok';
+          setSpotlightDirty(false);
+          showSpotlightBanner('success', `<span>Published <code>ota/drawer_spotlight.json</code> (${manifest.enabled ? 'LIVE' : 'HIDDEN'}) — SHA: <code>${esc(shortSha)}</code>. GitHub Pages updates in ~30–60s. <a href="${escapeAttr(commitUrl)}" target="_blank" rel="noopener">View Commit</a></span>`);
         } catch (err) {
           showSpotlightBanner('error', `<span>Spotlight publish failed: ${esc(err.message)}</span>`);
         } finally {
@@ -1737,15 +1750,22 @@
 
       el('tabBtnExams').addEventListener('click', () => switchTab('exams'));
       el('tabBtnSpotlight').addEventListener('click', () => switchTab('spotlight'));
-      el('spotlightMasterSwitch').addEventListener('click', () => { spotlightState.enabled = !spotlightState.enabled; renderSpotlightAll(); });
-      el('spotlightSectionLabel').addEventListener('input', (e) => { spotlightState.section_label = e.target.value; renderSpotlightPreview(); el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2); });
-      el('spotlightMaxVisible').addEventListener('input', (e) => { spotlightState.max_visible_in_drawer = Number(e.target.value) || 3; renderSpotlightPreview(); el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2); });
-      el('spotlightRefreshTtl').addEventListener('input', (e) => { spotlightState.refresh_ttl_hours = Number(e.target.value) || 12; el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2); });
-      el('spotlightAddPlayablesBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makePlayablesItem()); renderSpotlightAll(); } });
-      el('spotlightAddShowcaseBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makeShowcaseItem()); renderSpotlightAll(); } });
-      el('spotlightAddCatalogBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makeCatalogItem()); renderSpotlightAll(); } });
-      el('spotlightAddExternalBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makeExternalItem()); renderSpotlightAll(); } });
-      el('spotlightAddScheduledBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makeScheduledItem()); renderSpotlightAll(); } });
+      el('spotlightItemsContainer').addEventListener('input', () => setSpotlightDirty(true));
+      el('spotlightItemsContainer').addEventListener('change', () => setSpotlightDirty(true));
+      el('spotlightItemsContainer').addEventListener('click', (e) => {
+        if (e.target && e.target.closest('button, .spotlight-chip')) {
+          setSpotlightDirty(true);
+        }
+      });
+      el('spotlightMasterSwitch').addEventListener('click', () => { spotlightState.enabled = !spotlightState.enabled; setSpotlightDirty(true); renderSpotlightAll(); });
+      el('spotlightSectionLabel').addEventListener('input', (e) => { spotlightState.section_label = e.target.value; setSpotlightDirty(true); renderSpotlightPreview(); el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2); });
+      el('spotlightMaxVisible').addEventListener('input', (e) => { spotlightState.max_visible_in_drawer = Number(e.target.value) || 3; setSpotlightDirty(true); renderSpotlightPreview(); el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2); });
+      el('spotlightRefreshTtl').addEventListener('input', (e) => { spotlightState.refresh_ttl_hours = Number(e.target.value) || 12; setSpotlightDirty(true); el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2); });
+      el('spotlightAddPlayablesBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makePlayablesItem()); setSpotlightDirty(true); renderSpotlightAll(); } });
+      el('spotlightAddShowcaseBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makeShowcaseItem()); setSpotlightDirty(true); renderSpotlightAll(); } });
+      el('spotlightAddCatalogBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makeCatalogItem()); setSpotlightDirty(true); renderSpotlightAll(); } });
+      el('spotlightAddExternalBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makeExternalItem()); setSpotlightDirty(true); renderSpotlightAll(); } });
+      el('spotlightAddScheduledBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makeScheduledItem()); setSpotlightDirty(true); renderSpotlightAll(); } });
       el('spotlightPreviewThemeBtn').addEventListener('click', () => { previewDark = !previewDark; renderSpotlightPreview(); });
       el('spotlightPreviewModeBtn').addEventListener('click', () => { previewSheetIdx = previewSheetIdx === null && spotlightState.items.length ? 0 : null; renderSpotlightPreview(); });
       el('spotlightLoadLiveBtn').addEventListener('click', spotlightLoadLive);
