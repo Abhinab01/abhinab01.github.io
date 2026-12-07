@@ -17,12 +17,60 @@ export function isSafeHttpsUrl(url) {
   }
 }
 
+export function validateItem(item, label = 'item') {
+  if (!item || typeof item !== 'object') {
+    throw new Error(`${label} must be an object.`);
+  }
+  if (!String(item.id ?? '').trim()) {
+    throw new Error(`${label}.id is required.`);
+  }
+  if (!String(item.title ?? '').trim()) {
+    throw new Error(`${label}.title is required.`);
+  }
+  if (item.external_url && !isSafeHttpsUrl(item.external_url)) {
+    throw new Error(`${label}.external_url must be a valid https:// URL.`);
+  }
+  if (item.image_url && !isSafeHttpsUrl(item.image_url)) {
+    throw new Error(`${label}.image_url must be a valid https:// URL.`);
+  }
+  if (item.platform_urls && typeof item.platform_urls === 'object') {
+    for (const [plat, url] of Object.entries(item.platform_urls)) {
+      if (url && !isSafeHttpsUrl(url)) {
+        throw new Error(`${label}.platform_urls.${plat} must be a valid https:// URL.`);
+      }
+    }
+  }
+  if (Array.isArray(item.secondary_actions)) {
+    for (const [sIdx, act] of item.secondary_actions.entries()) {
+      if (act?.external_url && !isSafeHttpsUrl(act.external_url)) {
+        throw new Error(
+          `${label}.secondary_actions[${sIdx}].external_url must be a valid https:// URL.`
+        );
+      }
+    }
+  }
+  if (Array.isArray(item.catalog_items)) {
+    if (item.catalog_items.length > 20) {
+      throw new Error(`${label}.catalog_items supports at most 20 items.`);
+    }
+    for (const [cIdx, sub] of item.catalog_items.entries()) {
+      validateItem(sub, `${label}.catalog_items[${cIdx}]`);
+    }
+  }
+  if (item.starts_at && Number.isNaN(Date.parse(item.starts_at))) {
+    throw new Error(`${label}.starts_at must be a valid ISO-8601 date.`);
+  }
+  if (item.expires_at && Number.isNaN(Date.parse(item.expires_at))) {
+    throw new Error(`${label}.expires_at must be a valid ISO-8601 date.`);
+  }
+}
+
 export function validateManifest(manifest) {
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
     throw new Error('Manifest must be a JSON object.');
   }
-  if (manifest.schema_version !== 1) {
-    throw new Error(`schema_version must be 1 (got ${manifest.schema_version}).`);
+  if (manifest.schema_version !== 1 && manifest.schema_version !== 2) {
+    throw new Error(`schema_version must be 1 or 2 (got ${manifest.schema_version}).`);
   }
   if (typeof manifest.enabled !== 'boolean') {
     throw new Error('enabled must be a boolean.');
@@ -30,34 +78,23 @@ export function validateManifest(manifest) {
   if (!Array.isArray(manifest.items)) {
     throw new Error('items must be an array.');
   }
-  if (manifest.items.length > 3) {
-    throw new Error(`At most 3 spotlight items allowed (got ${manifest.items.length}).`);
+  if (manifest.items.length > 20) {
+    throw new Error(`At most 20 spotlight items allowed (got ${manifest.items.length}).`);
   }
   for (const [idx, item] of manifest.items.entries()) {
-    if (!item || typeof item !== 'object') {
-      throw new Error(`items[${idx}] must be an object.`);
-    }
-    if (!String(item.id ?? '').trim()) {
-      throw new Error(`items[${idx}].id is required.`);
-    }
-    if (!String(item.title ?? '').trim()) {
-      throw new Error(`items[${idx}].title is required.`);
-    }
-    if (item.external_url && !isSafeHttpsUrl(item.external_url)) {
-      throw new Error(`items[${idx}].external_url must be a valid https:// URL.`);
-    }
-    if (item.expires_at && Number.isNaN(Date.parse(item.expires_at))) {
-      throw new Error(`items[${idx}].expires_at must be a valid ISO-8601 date.`);
-    }
+    validateItem(item, `items[${idx}]`);
   }
   return manifest;
 }
 
 export function applySpotlightUpdate(currentManifest, opts = {}) {
   const next = {
-    schema_version: 1,
+    schema_version: currentManifest?.schema_version === 1 ? 1 : 2,
     enabled: Boolean(currentManifest?.enabled),
     ...(currentManifest?.section_label ? { section_label: String(currentManifest.section_label) } : {}),
+    ...(currentManifest?.max_visible_in_drawer ? { max_visible_in_drawer: Number(currentManifest.max_visible_in_drawer) } : {}),
+    ...(currentManifest?.overflow_label ? { overflow_label: String(currentManifest.overflow_label) } : {}),
+    ...(currentManifest?.refresh_ttl_hours ? { refresh_ttl_hours: Number(currentManifest.refresh_ttl_hours) } : {}),
     items: Array.isArray(currentManifest?.items)
       ? currentManifest.items.map((it) => ({ ...it }))
       : [],
@@ -94,13 +131,18 @@ export function applySpotlightUpdate(currentManifest, opts = {}) {
       'subtitle',
       'badge',
       'emoji',
+      'icon_name',
       'accent_hex',
+      'style_variant',
+      'placement',
       'action_type',
       'sheet_title',
       'sheet_body',
       'cta_label',
       'external_url',
+      'image_url',
       'internal_route',
+      'starts_at',
       'expires_at',
     ];
     for (const f of strFields) {
@@ -120,8 +162,8 @@ export function applySpotlightUpdate(currentManifest, opts = {}) {
     if (existingIdx >= 0) {
       next.items[existingIdx] = base;
     } else {
-      if (next.items.length >= 3) {
-        throw new Error('Cannot add item: already at maximum of 3 items.');
+      if (next.items.length >= 20) {
+        throw new Error('Cannot add item: already at maximum of 20 items.');
       }
       next.items.push(base);
     }
@@ -154,6 +196,7 @@ export function runFromEnv({
     cta_label: env.SPOTLIGHT_CTA_LABEL,
     external_url: env.SPOTLIGHT_EXTERNAL_URL,
     internal_route: env.SPOTLIGHT_INTERNAL_ROUTE,
+    starts_at: env.SPOTLIGHT_STARTS_AT,
     expires_at: env.SPOTLIGHT_EXPIRES_AT,
   });
   fs.writeFileSync(manifestPath, JSON.stringify(updated, null, 2) + '\n', 'utf8');

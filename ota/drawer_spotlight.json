@@ -1,7 +1,10 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "enabled": false,
   "section_label": "MORE FROM MOCKBIRD",
+  "max_visible_in_drawer": 3,
+  "overflow_label": "More from MOCKBIRD",
+  "refresh_ttl_hours": 12,
   "items": [
     {
       "id": "mockbird_playables",

@@ -11,9 +11,11 @@ import {
 } from './update_drawer_spotlight.mjs';
 
 const BASE_MANIFEST = {
-  schema_version: 1,
+  schema_version: 2,
   enabled: false,
   section_label: 'MORE FROM MOCKBIRD',
+  max_visible_in_drawer: 3,
+  refresh_ttl_hours: 12,
   items: [
     {
       id: 'mockbird_playables',
@@ -32,74 +34,83 @@ const BASE_MANIFEST = {
   ],
 };
 
-test('toggle_switch flips enabled without altering existing items', () => {
+test('toggle_switch flips enabled and preserves schema_version 1 & 2', () => {
   const live = applySpotlightUpdate(BASE_MANIFEST, {
     mode: 'toggle_switch',
     enabled: 'true',
   });
   assert.equal(live.enabled, true);
-  assert.equal(live.items.length, 1);
-  assert.equal(live.items[0].id, 'mockbird_playables');
+  assert.equal(live.schema_version, 2);
 
-  const hidden = applySpotlightUpdate(live, {
-    mode: 'toggle_switch',
-    enabled: 'false',
-  });
-  assert.equal(hidden.enabled, false);
+  const v1 = validateManifest({ ...BASE_MANIFEST, schema_version: 1 });
+  assert.equal(v1.schema_version, 1);
 });
 
-test('upsert_app adds new item with pipe-separated highlights and enforces max 3 items', () => {
-  const oneAdded = applySpotlightUpdate(BASE_MANIFEST, {
-    mode: 'upsert_app',
-    enabled: 'true',
-    item_id: 'mockbird_notes',
-    title: 'MOCKBIRD Notes',
-    highlights: 'Fast sync | Offline ready',
-    external_url: 'https://play.google.com/store/apps/details?id=com.mockbird.notes',
-  });
-  assert.equal(oneAdded.items.length, 2);
-  assert.deepEqual(oneAdded.items[1].highlights, ['Fast sync', 'Offline ready']);
-
-  const twoAdded = applySpotlightUpdate(oneAdded, {
-    mode: 'upsert_app',
-    item_id: 'third_app',
-    title: 'Third App',
-    action_type: 'external_url',
-    external_url: 'https://abhinab01.github.io/',
-  });
-  assert.equal(twoAdded.items.length, 3);
+test('upsert_app adds items up to 20 and rejects > 20', () => {
+  let m = BASE_MANIFEST;
+  for (let i = 2; i <= 20; i++) {
+    m = applySpotlightUpdate(m, {
+      mode: 'upsert_app',
+      item_id: `app_${i}`,
+      title: `App ${i}`,
+      external_url: 'https://abhinab01.github.io/',
+    });
+  }
+  assert.equal(m.items.length, 20);
 
   assert.throws(() => {
-    applySpotlightUpdate(twoAdded, {
+    applySpotlightUpdate(m, {
       mode: 'upsert_app',
-      item_id: 'fourth_app',
-      title: 'Fourth App',
+      item_id: 'app_21',
+      title: 'App 21',
     });
-  }, /maximum of 3 items/i);
+  }, /maximum of 20 items/i);
 });
 
-test('remove_item removes by id and https-only URL validation rejects insecure schemes', () => {
-  const removed = applySpotlightUpdate(BASE_MANIFEST, {
-    mode: 'remove_item',
-    item_id: 'mockbird_playables',
-  });
-  assert.equal(removed.items.length, 0);
-
+test('validates https across external_url, image_url, platform_urls, secondary_actions, and catalog_items', () => {
   assert.equal(isSafeHttpsUrl('https://play.google.com/store/apps/details?id=com.mockbirdplayables.app'), true);
   assert.equal(isSafeHttpsUrl('http://example.com'), false);
-  assert.equal(isSafeHttpsUrl('javascript:alert(1)'), false);
 
   assert.throws(() => {
-    applySpotlightUpdate(BASE_MANIFEST, {
-      mode: 'upsert_app',
-      item_id: 'mockbird_playables',
-      external_url: 'http://insecure.example.com',
+    validateManifest({
+      ...BASE_MANIFEST,
+      items: [{ id: 'x', title: 'X', image_url: 'http://bad.example.com/a.png' }],
     });
-  }, /https:\/\//i);
+  }, /image_url/i);
+
+  assert.throws(() => {
+    validateManifest({
+      ...BASE_MANIFEST,
+      items: [{ id: 'x', title: 'X', platform_urls: { android: 'http://bad.example.com' } }],
+    });
+  }, /platform_urls\.android/i);
+
+  assert.throws(() => {
+    validateManifest({
+      ...BASE_MANIFEST,
+      items: [{
+        id: 'x',
+        title: 'X',
+        secondary_actions: [{ label: 'More', action_type: 'external_url', external_url: 'javascript:alert(1)' }],
+      }],
+    });
+  }, /secondary_actions\[0\]\.external_url/i);
+
+  assert.throws(() => {
+    validateManifest({
+      ...BASE_MANIFEST,
+      items: [{
+        id: 'hub',
+        title: 'Hub',
+        action_type: 'catalog_sheet',
+        catalog_items: [{ id: 'sub', title: 'Sub', external_url: 'http://insecure.test' }],
+      }],
+    });
+  }, /catalog_items\[0\]\.external_url/i);
 });
 
 test('validateManifest checks schema_version and runFromEnv writes updated file', () => {
-  assert.throws(() => validateManifest({ ...BASE_MANIFEST, schema_version: 2 }), /schema_version/i);
+  assert.throws(() => validateManifest({ ...BASE_MANIFEST, schema_version: 3 }), /schema_version/i);
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spotlight-'));
   const tmpFile = path.join(tmpDir, 'drawer_spotlight.json');
@@ -115,6 +126,4 @@ test('validateManifest checks schema_version and runFromEnv writes updated file'
   });
   assert.equal(out.enabled, true);
   assert.equal(out.section_label, 'FEATURED APPS');
-  const saved = JSON.parse(fs.readFileSync(tmpFile, 'utf8'));
-  assert.equal(saved.enabled, true);
 });

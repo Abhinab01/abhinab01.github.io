@@ -368,9 +368,17 @@
                 <span id="spotlightMasterSwitchText">HIDDEN (OFF)</span>
               </div>
             </div>
-            <div style="min-width: 210px;">
+            <div style="min-width: 190px;">
               <label for="spotlightSectionLabel">Section Label</label>
               <input id="spotlightSectionLabel" type="text" value="MORE FROM MOCKBIRD" />
+            </div>
+            <div style="width: 120px;">
+              <label for="spotlightMaxVisible">Max Inline (1-6)</label>
+              <input id="spotlightMaxVisible" type="number" min="1" max="6" value="3" style="width:100%;padding:8px;border-radius:8px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);" />
+            </div>
+            <div style="width: 125px;">
+              <label for="spotlightRefreshTtl">TTL Hours (1-168)</label>
+              <input id="spotlightRefreshTtl" type="number" min="1" max="168" value="12" style="width:100%;padding:8px;border-radius:8px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);" />
             </div>
           </div>
           <div class="row">
@@ -385,16 +393,18 @@
       <div class="spotlight-grid">
         <div>
           <section class="panel">
-            <label>Quick-Add Presets (Max 3 Active Items)</label>
+            <label>Quick-Add Presets (Max 20 Items)</label>
             <div class="row">
               <button id="spotlightAddPlayablesBtn" class="btn" type="button">+ MOCKBIRD Playables</button>
-              <button id="spotlightAddExternalBtn" class="btn" type="button">+ New App / Store Link</button>
-              <button id="spotlightAddInternalBtn" class="btn" type="button">+ In-App Feature Jump</button>
+              <button id="spotlightAddShowcaseBtn" class="btn" type="button">+ New App Showcase</button>
+              <button id="spotlightAddCatalogBtn" class="btn" type="button">+ Multi-App Hub (Catalog)</button>
+              <button id="spotlightAddExternalBtn" class="btn" type="button">+ Direct Link</button>
+              <button id="spotlightAddScheduledBtn" class="btn" type="button">+ Scheduled Notice</button>
             </div>
           </section>
           <section class="panel">
             <div class="row">
-              <strong style="font-size: 0.92rem;">Spotlight Items (<span id="spotlightItemCount">0</span>/3)</strong>
+              <strong style="font-size: 0.92rem;">Spotlight Items (<span id="spotlightItemCount">0</span>/20)</strong>
               <div class="spacer"></div>
               <span class="subtitle">Target: <code>ota/drawer_spotlight.json</code></span>
             </div>
@@ -979,14 +989,29 @@
       const BADGE_PICKS = ['LIVE', 'NEW', 'FREE', 'UPDATE'];
       const INTERNAL_ROUTES = ['maths_lab', 'settings', 'vault', 'analytics', 'starfield'];
 
+      const ICON_PICKS = ['', 'games', 'movie', 'rocket', 'sparkles', 'megaphone', 'school', 'star', 'update', 'link', 'grid'];
+      const STYLE_VARIANTS = ['standard_row', 'featured_card', 'compact_pill'];
+      const PLACEMENTS = ['above_dashboard', 'drawer_footer'];
+      const ACTION_TYPES = [
+        ['rich_sheet', 'Showcase Sheet'],
+        ['catalog_sheet', 'Multi-App Catalog'],
+        ['external_url', 'Direct Link'],
+        ['internal_route', 'In-App Route'],
+        ['copy_text', 'Copy Text'],
+        ['share_text', 'Share Text'],
+      ];
+
       const el = (id) => document.getElementById(id);
       let spotlightLoadedOnce = false;
       let previewDark = false;
       let previewSheetIdx = null;
       let spotlightState = {
-        schema_version: 1,
+        schema_version: 2,
         enabled: false,
         section_label: 'MORE FROM MOCKBIRD',
+        max_visible_in_drawer: 3,
+        overflow_label: 'More from MOCKBIRD',
+        refresh_ttl_hours: 12,
         items: [],
       };
 
@@ -1069,73 +1094,213 @@
         };
       }
 
-      function makeInternalItem() {
+      function makeShowcaseItem() {
         const n = spotlightState.items.length + 1;
         return {
-          id: `spotlight_jump_${n}`,
-          title: 'Explore Maths Lab',
-          subtitle: 'Interactive visual sandboxes',
-          badge: 'FREE',
+          id: `spotlight_showcase_${n}`,
+          title: 'New App Showcase',
+          subtitle: 'Available now',
+          badge: 'NEW',
+          emoji: '🚀',
+          icon_name: 'rocket',
+          accent_hex: '#6366F1',
+          style_variant: 'featured_card',
+          placement: 'above_dashboard',
+          action_type: 'rich_sheet',
+          sheet_title: 'New App Showcase',
+          sheet_body: 'Discover our newest release.',
+          highlights: ['100% offline', 'Built for speed'],
+          cta_label: 'Get Started',
+          external_url: 'https://play.google.com/store/apps/details?id=com.mockbirdplayables.app',
+          internal_route: '',
+          platform_urls: {},
+          secondary_actions: [],
+          catalog_items: [],
+          image_url: '',
+          copy_value: '',
+          copy_label: '',
+          share_message: '',
+          platforms: [],
+          target_exams: [],
+          min_app_version: '',
+          max_app_version: '',
+          dismissible: false,
+          starts_at: '',
+          expires_at: '',
+        };
+      }
+
+      function makeCatalogItem() {
+        const n = spotlightState.items.length + 1;
+        return {
+          id: `mockbird_hub_${n}`,
+          title: 'MOCKBIRD Apps & Tools',
+          subtitle: 'Explore the suite',
+          badge: 'HUB',
           emoji: '✨',
+          icon_name: 'grid',
           accent_hex: '#10B981',
-          action_type: 'internal_route',
+          style_variant: 'standard_row',
+          placement: 'above_dashboard',
+          action_type: 'catalog_sheet',
+          sheet_title: 'MOCKBIRD Apps & Tools',
+          sheet_body: '',
+          highlights: [],
+          cta_label: '',
+          external_url: '',
+          internal_route: '',
+          platform_urls: {},
+          secondary_actions: [],
+          catalog_items: [makePlayablesItem()],
+          image_url: '',
+          copy_value: '',
+          copy_label: '',
+          share_message: '',
+          platforms: [],
+          target_exams: [],
+          min_app_version: '',
+          max_app_version: '',
+          dismissible: false,
+          starts_at: '',
+          expires_at: '',
+        };
+      }
+
+      function makeScheduledItem() {
+        const n = spotlightState.items.length + 1;
+        return {
+          id: `spotlight_notice_${n}`,
+          title: 'Exam Prep Sprint',
+          subtitle: 'Tap to copy promo code',
+          badge: 'PROMO',
+          emoji: '📣',
+          icon_name: 'megaphone',
+          accent_hex: '#F59E0B',
+          style_variant: 'compact_pill',
+          placement: 'above_dashboard',
+          action_type: 'copy_text',
           sheet_title: '',
           sheet_body: '',
           highlights: [],
           cta_label: '',
           external_url: '',
-          internal_route: 'maths_lab',
-          expires_at: '',
+          internal_route: '',
+          platform_urls: {},
+          secondary_actions: [],
+          catalog_items: [],
+          image_url: '',
+          copy_value: 'MOCKBIRD2026',
+          copy_label: 'Promo Code',
+          share_message: '',
+          platforms: [],
+          target_exams: [],
+          min_app_version: '',
+          max_app_version: '',
+          dismissible: true,
+          starts_at: new Date().toISOString(),
+          expires_at: new Date(Date.now() + 7 * 86400000).toISOString(),
         };
       }
 
+      function cleanItemForExport(it) {
+        const out = {
+          id: (it.id || 'item').trim(),
+          title: (it.title || 'Untitled').trim(),
+        };
+        if (it.subtitle?.trim()) out.subtitle = it.subtitle.trim();
+        if (it.badge?.trim()) out.badge = it.badge.trim();
+        if (it.emoji?.trim()) out.emoji = it.emoji.trim();
+        if (it.icon_name?.trim()) out.icon_name = it.icon_name.trim();
+        if (it.accent_hex?.trim()) out.accent_hex = it.accent_hex.trim();
+        if (it.style_variant && it.style_variant !== 'standard_row') out.style_variant = it.style_variant;
+        if (it.placement && it.placement !== 'above_dashboard') out.placement = it.placement;
+        out.action_type = it.action_type || 'rich_sheet';
+        if (out.action_type === 'rich_sheet') {
+          if (it.sheet_title?.trim()) out.sheet_title = it.sheet_title.trim();
+          if (it.sheet_body?.trim()) out.sheet_body = it.sheet_body.trim();
+          const hl = (it.highlights || []).map((s) => s.trim()).filter(Boolean);
+          if (hl.length) out.highlights = hl;
+          if (it.cta_label?.trim()) out.cta_label = it.cta_label.trim();
+          if (it.external_url?.trim()) out.external_url = it.external_url.trim();
+        } else if (out.action_type === 'external_url') {
+          if (it.external_url?.trim()) out.external_url = it.external_url.trim();
+        } else if (out.action_type === 'internal_route') {
+          if (it.internal_route?.trim()) out.internal_route = it.internal_route.trim();
+        } else if (out.action_type === 'catalog_sheet') {
+          if (it.sheet_title?.trim()) out.sheet_title = it.sheet_title.trim();
+          if (Array.isArray(it.catalog_items) && it.catalog_items.length) {
+            out.catalog_items = it.catalog_items.slice(0, 20).map(cleanItemForExport);
+          }
+        }
+        if (it.image_url?.trim()) out.image_url = it.image_url.trim();
+        if (it.copy_value?.trim()) out.copy_value = it.copy_value.trim();
+        if (it.copy_label?.trim()) out.copy_label = it.copy_label.trim();
+        if (it.share_message?.trim()) out.share_message = it.share_message.trim();
+        if (it.platform_urls && typeof it.platform_urls === 'object') {
+          const purls = {};
+          for (const [k, v] of Object.entries(it.platform_urls)) {
+            if (v && String(v).trim()) purls[k] = String(v).trim();
+          }
+          if (Object.keys(purls).length) out.platform_urls = purls;
+        }
+        if (Array.isArray(it.secondary_actions) && it.secondary_actions.length) {
+          const sa = it.secondary_actions.filter((a) => a && a.label?.trim());
+          if (sa.length) out.secondary_actions = sa;
+        }
+        if (Array.isArray(it.platforms) && it.platforms.length) out.platforms = it.platforms;
+        if (Array.isArray(it.target_exams) && it.target_exams.length) out.target_exams = it.target_exams;
+        if (it.min_app_version?.trim()) out.min_app_version = it.min_app_version.trim();
+        if (it.max_app_version?.trim()) out.max_app_version = it.max_app_version.trim();
+        if (it.dismissible) out.dismissible = true;
+        if (it.starts_at?.trim()) {
+          const ds = new Date(it.starts_at);
+          if (!Number.isNaN(ds.getTime())) out.starts_at = ds.toISOString();
+        }
+        if (it.expires_at?.trim()) {
+          const dt = new Date(it.expires_at);
+          if (!Number.isNaN(dt.getTime())) out.expires_at = dt.toISOString();
+        }
+        return out;
+      }
+
       function buildExportManifest() {
+        const maxVis = Math.max(1, Math.min(6, Number(spotlightState.max_visible_in_drawer) || 3));
+        const ttl = Math.max(1, Math.min(168, Number(spotlightState.refresh_ttl_hours) || 12));
         return {
-          schema_version: 1,
+          schema_version: 2,
           enabled: !!spotlightState.enabled,
           ...(spotlightState.section_label.trim() ? { section_label: spotlightState.section_label.trim() } : {}),
-          items: spotlightState.items.slice(0, 3).map((it) => {
-            const out = {
-              id: (it.id || 'item').trim(),
-              title: (it.title || 'Untitled').trim(),
-            };
-            if (it.subtitle?.trim()) out.subtitle = it.subtitle.trim();
-            if (it.badge?.trim()) out.badge = it.badge.trim();
-            if (it.emoji?.trim()) out.emoji = it.emoji.trim();
-            if (it.accent_hex?.trim()) out.accent_hex = it.accent_hex.trim();
-            out.action_type = it.action_type || 'rich_sheet';
-            if (out.action_type === 'rich_sheet') {
-              if (it.sheet_title?.trim()) out.sheet_title = it.sheet_title.trim();
-              if (it.sheet_body?.trim()) out.sheet_body = it.sheet_body.trim();
-              const hl = (it.highlights || []).map((s) => s.trim()).filter(Boolean);
-              if (hl.length) out.highlights = hl;
-              if (it.cta_label?.trim()) out.cta_label = it.cta_label.trim();
-              if (it.external_url?.trim()) out.external_url = it.external_url.trim();
-            } else if (out.action_type === 'external_url') {
-              if (it.external_url?.trim()) out.external_url = it.external_url.trim();
-            } else if (out.action_type === 'internal_route') {
-              if (it.internal_route?.trim()) out.internal_route = it.internal_route.trim();
-            }
-            if (it.expires_at?.trim()) {
-              const dt = new Date(it.expires_at);
-              if (!Number.isNaN(dt.getTime())) out.expires_at = dt.toISOString();
-            }
-            return out;
-          }),
+          max_visible_in_drawer: maxVis,
+          ...(spotlightState.overflow_label?.trim() ? { overflow_label: spotlightState.overflow_label.trim() } : {}),
+          refresh_ttl_hours: ttl,
+          items: spotlightState.items.slice(0, 20).map(cleanItemForExport),
         };
       }
 
       function validateSpotlight(manifest) {
         const errors = [];
-        if (manifest.schema_version !== 1) errors.push('schema_version must be 1');
-        if (manifest.items.length > 3) errors.push('Maximum 3 spotlight items allowed');
-        for (const it of manifest.items) {
-          if (!it.id) errors.push('Every item needs an id');
-          if (!it.title) errors.push('Every item needs a title');
-          if (it.external_url && !isSafeHttps(it.external_url)) {
-            errors.push(`Item "${it.title}" URL must start with https://`);
+        if (manifest.schema_version !== 1 && manifest.schema_version !== 2) errors.push('schema_version must be 1 or 2');
+        if (manifest.items.length > 20) errors.push('Maximum 20 spotlight items allowed');
+        const checkItem = (it, label) => {
+          if (!it.id) errors.push(`${label}: id is required`);
+          if (!it.title) errors.push(`${label}: title is required`);
+          if (it.external_url && !isSafeHttps(it.external_url)) errors.push(`${label}: external_url must start with https://`);
+          if (it.image_url && !isSafeHttps(it.image_url)) errors.push(`${label}: image_url must start with https://`);
+          if (it.platform_urls) {
+            for (const [pk, pv] of Object.entries(it.platform_urls)) {
+              if (pv && !isSafeHttps(pv)) errors.push(`${label}: platform_urls.${pk} must start with https://`);
+            }
           }
-        }
+          if (Array.isArray(it.secondary_actions)) {
+            it.secondary_actions.forEach((sa, sIdx) => {
+              if (sa?.external_url && !isSafeHttps(sa.external_url)) errors.push(`${label}: secondary_actions[${sIdx}] must start with https://`);
+            });
+          }
+          if (Array.isArray(it.catalog_items)) {
+            it.catalog_items.forEach((sub, cIdx) => checkItem(sub, `${label} > ${sub.title || cIdx}`));
+          }
+        };
+        manifest.items.forEach((it, idx) => checkItem(it, it.title || `Item ${idx + 1}`));
         return errors;
       }
 
@@ -1145,6 +1310,8 @@
         sw.setAttribute('aria-checked', String(spotlightState.enabled));
         el('spotlightMasterSwitchText').textContent = spotlightState.enabled ? 'LIVE (ON)' : 'HIDDEN (OFF)';
         el('spotlightSectionLabel').value = spotlightState.section_label;
+        el('spotlightMaxVisible').value = String(spotlightState.max_visible_in_drawer ?? 3);
+        el('spotlightRefreshTtl').value = String(spotlightState.refresh_ttl_hours ?? 12);
         el('spotlightItemCount').textContent = String(spotlightState.items.length);
         renderSpotlightItems();
         renderSpotlightPreview();
@@ -1169,7 +1336,7 @@
           upBtn.onclick = () => { [spotlightState.items[idx - 1], spotlightState.items[idx]] = [spotlightState.items[idx], spotlightState.items[idx - 1]]; renderSpotlightAll(); };
           const downBtn = document.createElement('button'); downBtn.className = 'btn'; downBtn.type = 'button'; downBtn.textContent = '↓'; downBtn.disabled = idx === spotlightState.items.length - 1;
           downBtn.onclick = () => { [spotlightState.items[idx + 1], spotlightState.items[idx]] = [spotlightState.items[idx], spotlightState.items[idx + 1]]; renderSpotlightAll(); };
-          const dupBtn = document.createElement('button'); dupBtn.className = 'btn'; dupBtn.type = 'button'; dupBtn.textContent = 'Duplicate'; dupBtn.disabled = spotlightState.items.length >= 3;
+          const dupBtn = document.createElement('button'); dupBtn.className = 'btn'; dupBtn.type = 'button'; dupBtn.textContent = 'Duplicate'; dupBtn.disabled = spotlightState.items.length >= 20;
           dupBtn.onclick = () => { spotlightState.items.push(JSON.parse(JSON.stringify({ ...it, id: `${it.id}_copy` }))); renderSpotlightAll(); };
           const delBtn = document.createElement('button'); delBtn.className = 'btn btn-danger'; delBtn.type = 'button'; delBtn.textContent = 'Delete';
           delBtn.onclick = () => { spotlightState.items.splice(idx, 1); if (previewSheetIdx === idx) previewSheetIdx = null; renderSpotlightAll(); };
@@ -1196,13 +1363,21 @@
                 </div>
               </div>
             </div>
+            <div class="spotlight-two-col" style="margin-top:10px;">
+              <div>
+                <label>Style Variant</label>
+                <select data-sf="style_variant" style="width:100%;padding:8px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);">${STYLE_VARIANTS.map((sv) => `<option value="${sv}" ${(it.style_variant || 'standard_row') === sv ? 'selected' : ''}>${sv}</option>`).join('')}</select>
+              </div>
+              <div>
+                <label>Placement</label>
+                <select data-sf="placement" style="width:100%;padding:8px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);">${PLACEMENTS.map((pl) => `<option value="${pl}" ${(it.placement || 'above_dashboard') === pl ? 'selected' : ''}>${pl}</option>`).join('')}</select>
+              </div>
+            </div>
             <div style="margin-top:10px;">
               <label>Action Type</label>
-              <div class="spotlight-seg">
-                <button type="button" class="${it.action_type === 'rich_sheet' ? 'active' : ''}" data-sact="rich_sheet">Showcase Sheet</button>
-                <button type="button" class="${it.action_type === 'external_url' ? 'active' : ''}" data-sact="external_url">Direct Link</button>
-                <button type="button" class="${it.action_type === 'internal_route' ? 'active' : ''}" data-sact="internal_route">App Screen</button>
-              </div>
+              <select data-sact-sel style="width:100%;padding:8px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);">
+                ${ACTION_TYPES.map(([val, lbl]) => `<option value="${val}" ${(it.action_type || 'rich_sheet') === val ? 'selected' : ''}>${lbl} (${val})</option>`).join('')}
+              </select>
             </div>
           `;
 
@@ -1227,17 +1402,62 @@
             urlDiv.innerHTML = `<label>HTTPS URL</label><input data-sf="external_url" type="text" value="${esc(it.external_url)}" />
               ${!isSafeHttps(it.external_url) ? '<div class="spotlight-warn">URL must start with https://</div>' : ''}`;
             body.append(urlDiv);
-          } else {
+          } else if (it.action_type === 'internal_route') {
             const routeDiv = document.createElement('div');
             routeDiv.style.marginTop = '10px';
             routeDiv.innerHTML = `<label>Internal Route</label><select data-sf="internal_route" style="width:100%;padding:8px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);">${INTERNAL_ROUTES.map((r) => `<option value="${r}" ${it.internal_route === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`;
             body.append(routeDiv);
+          } else if (it.action_type === 'copy_text') {
+            const cpDiv = document.createElement('div');
+            cpDiv.style.marginTop = '10px';
+            cpDiv.innerHTML = `<div class="spotlight-two-col"><div><label>Copy Value</label><input data-sf="copy_value" type="text" value="${esc(it.copy_value)}" /></div><div><label>Copy Label</label><input data-sf="copy_label" type="text" value="${esc(it.copy_label)}" /></div></div>`;
+            body.append(cpDiv);
+          } else if (it.action_type === 'share_text') {
+            const shDiv = document.createElement('div');
+            shDiv.style.marginTop = '10px';
+            shDiv.innerHTML = `<label>Share Message</label><textarea data-sf="share_message">${esc(it.share_message)}</textarea>`;
+            body.append(shDiv);
+          } else if (it.action_type === 'catalog_sheet') {
+            const catDiv = document.createElement('div');
+            catDiv.style.marginTop = '10px';
+            catDiv.innerHTML = `<label>Catalog Sheet Title</label><input data-sf="sheet_title" type="text" value="${esc(it.sheet_title || it.title)}" />
+              <div style="margin-top:6px;"><span class="subtitle">Catalog Sub-Items (${(it.catalog_items || []).length})</span> <button type="button" class="btn" data-sadd-cat style="padding:4px 8px;font-size:0.74rem;">+ Add Playables Sub-Item</button></div>`;
+            body.append(catDiv);
           }
 
-          const expDiv = document.createElement('div');
-          expDiv.style.marginTop = '10px';
-          expDiv.innerHTML = `<label>Auto-Expire At (Optional UTC)</label><input data-sf="expires_at" type="datetime-local" value="${esc(toLocalInput(it.expires_at))}" style="width:100%;padding:8px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);" />`;
-          body.append(expDiv);
+          const advDetails = document.createElement('details');
+          advDetails.style.marginTop = '10px';
+          advDetails.innerHTML = `
+            <summary style="cursor:pointer;font-size:0.78rem;font-weight:700;color:var(--muted);">Advanced Targeting, Scheduling, Platform URLs &amp; Extras</summary>
+            <div style="margin-top:8px;display:grid;gap:8px;">
+              <div class="spotlight-two-col">
+                <div><label>Icon Name (optional)</label><select data-sf="icon_name" style="width:100%;padding:7px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);">${ICON_PICKS.map((ic) => `<option value="${ic}" ${(it.icon_name || '') === ic ? 'selected' : ''}>${ic || '(use emoji)'}</option>`).join('')}</select></div>
+                <div><label>Banner Image URL (https://)</label><input data-sf="image_url" type="text" value="${esc(it.image_url)}" /></div>
+              </div>
+              <div class="spotlight-two-col">
+                <div><label>Android URL</label><input data-spurl="android" type="text" value="${esc(it.platform_urls?.android || '')}" /></div>
+                <div><label>iOS URL</label><input data-spurl="ios" type="text" value="${esc(it.platform_urls?.ios || '')}" /></div>
+                <div><label>macOS URL</label><input data-spurl="macos" type="text" value="${esc(it.platform_urls?.macos || '')}" /></div>
+                <div><label>Web URL</label><input data-spurl="web" type="text" value="${esc(it.platform_urls?.web || '')}" /></div>
+              </div>
+              <div class="spotlight-two-col">
+                <div><label>Starts At (UTC)</label><input data-sf="starts_at" type="datetime-local" value="${esc(toLocalInput(it.starts_at))}" style="width:100%;padding:7px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);" /></div>
+                <div><label>Expires At (UTC)</label><input data-sf="expires_at" type="datetime-local" value="${esc(toLocalInput(it.expires_at))}" style="width:100%;padding:7px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);" /></div>
+              </div>
+              <div class="spotlight-two-col">
+                <div><label>Target Platforms (comma)</label><input data-slist="platforms" type="text" placeholder="android,ios,macos" value="${esc((it.platforms || []).join(','))}" /></div>
+                <div><label>Target Exams (comma)</label><input data-slist="target_exams" type="text" placeholder="CAT,JEE_MAIN_MATHS" value="${esc((it.target_exams || []).join(','))}" /></div>
+                <div><label>Min App Version</label><input data-sf="min_app_version" type="text" placeholder="1.0.0" value="${esc(it.min_app_version)}" /></div>
+                <div><label>Max App Version</label><input data-sf="max_app_version" type="text" placeholder="9.9.9" value="${esc(it.max_app_version)}" /></div>
+              </div>
+              <div class="spotlight-two-col">
+                <div><label>Promo / Copy Code</label><input data-sf="copy_value" type="text" value="${esc(it.copy_value)}" /></div>
+                <div><label>Copy Label</label><input data-sf="copy_label" type="text" value="${esc(it.copy_label)}" /></div>
+              </div>
+              <label class="toggle-label"><input data-sbool="dismissible" type="checkbox" ${it.dismissible ? 'checked' : ''} /> Dismissible by user (×)</label>
+            </div>
+          `;
+          body.append(advDetails);
 
           card.append(body);
           container.append(card);
@@ -1259,7 +1479,36 @@
           });
           card.querySelectorAll('[data-sbadge]').forEach((c) => { c.onclick = () => { it.badge = c.getAttribute('data-sbadge'); renderSpotlightAll(); }; });
           card.querySelectorAll('[data-semoji]').forEach((c) => { c.onclick = () => { it.emoji = c.getAttribute('data-semoji'); renderSpotlightAll(); }; });
-          card.querySelectorAll('[data-sact]').forEach((b) => { b.onclick = () => { it.action_type = b.getAttribute('data-sact'); renderSpotlightAll(); }; });
+          const actSel = card.querySelector('[data-sact-sel]');
+          if (actSel) actSel.onchange = () => { it.action_type = actSel.value; renderSpotlightAll(); };
+          card.querySelectorAll('[data-spurl]').forEach((inp) => {
+            inp.addEventListener('input', () => {
+              it.platform_urls = it.platform_urls || {};
+              it.platform_urls[inp.getAttribute('data-spurl')] = inp.value;
+              el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2);
+            });
+          });
+          card.querySelectorAll('[data-slist]').forEach((inp) => {
+            inp.addEventListener('input', () => {
+              it[inp.getAttribute('data-slist')] = inp.value.split(',').map((s) => s.trim()).filter(Boolean);
+              el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2);
+            });
+          });
+          card.querySelectorAll('[data-sbool]').forEach((inp) => {
+            inp.addEventListener('change', () => {
+              it[inp.getAttribute('data-sbool')] = inp.checked;
+              renderSpotlightPreview();
+              el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2);
+            });
+          });
+          const addCatBtn = card.querySelector('[data-sadd-cat]');
+          if (addCatBtn) {
+            addCatBtn.onclick = () => {
+              it.catalog_items = it.catalog_items || [];
+              it.catalog_items.push(makePlayablesItem());
+              renderSpotlightAll();
+            };
+          }
 
           const hlList = card.querySelector('[data-shl-list]');
           if (hlList) {
@@ -1289,12 +1538,35 @@
         el('spotlightPreviewModeBtn').textContent = 'View: ' + (previewSheetIdx !== null ? 'Showcase Sheet' : 'Side Drawer');
 
         const manifest = buildExportManifest();
-        const activeItems = manifest.items.filter((it) => !it.expires_at || new Date(it.expires_at) > new Date());
+        const now = new Date();
+        const activeItems = manifest.items.filter((it) => {
+          if ((it.placement || 'above_dashboard') !== 'above_dashboard') return false;
+          if (it.starts_at && new Date(it.starts_at) > now) return false;
+          if (it.expires_at && new Date(it.expires_at) <= now) return false;
+          return true;
+        });
         const isLive = manifest.enabled && activeItems.length > 0;
 
         if (previewSheetIdx !== null && activeItems[previewSheetIdx]) {
           const it = activeItems[previewSheetIdx];
           const accent = it.accent_hex || '#F59E0B';
+          if (it.action_type === 'catalog_sheet') {
+            const subs = it.catalog_items || [];
+            shell.innerHTML = `
+              <div class="spotlight-sheet-mock">
+                <div class="row">
+                  <strong style="flex:1;">${esc(it.sheet_title || it.title)}</strong>
+                  <button type="button" class="btn" id="spotlightCloseSheetPreview">✕</button>
+                </div>
+                <div style="margin-top:10px;display:grid;gap:8px;">
+                  ${subs.map((s) => `<div class="spotlight-tile" style="border-color:${s.accent_hex || '#F59E0B'}55;background:${s.accent_hex || '#F59E0B'}18;margin:0;"><span style="font-size:16px;">${esc(s.emoji || '✨')}</span><div style="flex:1;"><div style="font-weight:800;font-size:0.84rem;">${esc(s.title)}</div>${s.subtitle ? `<div style="font-size:0.72rem;opacity:0.72;">${esc(s.subtitle)}</div>` : ''}</div><span>›</span></div>`).join('')}
+                </div>
+              </div>
+            `;
+            const closeBtn = el('spotlightCloseSheetPreview');
+            if (closeBtn) closeBtn.onclick = () => { previewSheetIdx = null; renderSpotlightPreview(); };
+            return;
+          }
           shell.innerHTML = `
             <div class="spotlight-sheet-mock">
               <div class="row">
@@ -1306,6 +1578,7 @@
                 <button type="button" class="btn" id="spotlightCloseSheetPreview">✕</button>
               </div>
               ${it.sheet_body ? `<p style="font-size:0.82rem;opacity:0.82;">${esc(it.sheet_body)}</p>` : ''}
+              ${it.copy_value ? `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:${accent}18;border:1px solid ${accent}44;font-size:0.78rem;font-weight:700;">📋 ${esc(it.copy_label ? `${it.copy_label}: ${it.copy_value}` : it.copy_value)}</div>` : ''}
               ${(it.highlights && it.highlights.length) ? `<div style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(148,163,184,0.12);font-size:0.78rem;">${it.highlights.map((h) => `<div style="margin:3px 0;">✅ ${esc(h)}</div>`).join('')}</div>` : ''}
               ${it.external_url ? `<div style="margin-top:12px;padding:10px;border-radius:10px;background:${accent};color:#000;text-align:center;font-weight:800;font-size:0.84rem;">${esc(it.cta_label || 'Get on Google Play')}</div>` : ''}
             </div>
@@ -1317,21 +1590,28 @@
 
         let slotHtml = '';
         if (isLive) {
+          const maxVis = manifest.max_visible_in_drawer || 3;
+          const hasOverflow = activeItems.length > maxVis;
+          const inlineItems = hasOverflow ? activeItems.slice(0, Math.max(1, maxVis - 1)) : activeItems;
           slotHtml += manifest.section_label ? `<div style="font-size:0.65rem;font-weight:800;letter-spacing:0.08em;opacity:0.58;margin:4px 4px 6px;">${esc(manifest.section_label)}</div>` : '';
-          activeItems.forEach((it, idx) => {
+          inlineItems.forEach((it, idx) => {
             const accent = it.accent_hex || '#F59E0B';
+            const radius = it.style_variant === 'compact_pill' ? '999px' : '12px';
             slotHtml += `
-              <div class="spotlight-tile" data-sopen-sheet="${idx}" style="border-color:${accent}55;background:${accent}1c;">
+              <div class="spotlight-tile" data-sopen-sheet="${idx}" style="border-color:${accent}55;background:${accent}1c;border-radius:${radius};">
                 <span style="font-size:16px;">${esc(it.emoji || '✨')}</span>
                 <div style="flex:1;min-width:0;">
                   <div style="font-weight:800;font-size:0.84rem;">${esc(it.title)}</div>
-                  ${it.subtitle ? `<div style="font-size:0.72rem;opacity:0.72;">${esc(it.subtitle)}</div>` : ''}
+                  ${it.style_variant !== 'compact_pill' && it.subtitle ? `<div style="font-size:0.72rem;opacity:0.72;">${esc(it.subtitle)}</div>` : ''}
                 </div>
                 ${it.badge ? `<span class="spotlight-badge" style="background:${accent}33;color:${accent};">${esc(it.badge)}</span>` : ''}
-                <span style="opacity:0.55;">›</span>
+                <span style="opacity:0.55;">${it.dismissible ? '✕' : '›'}</span>
               </div>
             `;
           });
+          if (hasOverflow) {
+            slotHtml += `<div style="padding:8px 11px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);font-size:0.8rem;font-weight:700;margin-bottom:6px;">⊞ ${esc(manifest.overflow_label || 'More from MOCKBIRD')} (+${activeItems.length - inlineItems.length})</div>`;
+          }
           slotHtml += '<div style="height:1px;margin:8px 4px;background:currentColor;opacity:0.14;"></div>';
         }
 
@@ -1370,10 +1650,13 @@
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           spotlightState = {
-            schema_version: 1,
+            schema_version: data.schema_version === 1 ? 1 : 2,
             enabled: !!data.enabled,
             section_label: data.section_label || 'MORE FROM MOCKBIRD',
-            items: Array.isArray(data.items) ? data.items.slice(0, 3) : [],
+            max_visible_in_drawer: Number(data.max_visible_in_drawer) || 3,
+            overflow_label: data.overflow_label || 'More from MOCKBIRD',
+            refresh_ttl_hours: Number(data.refresh_ttl_hours) || 12,
+            items: Array.isArray(data.items) ? data.items.slice(0, 20) : [],
           };
           renderSpotlightAll();
           showSpotlightBanner('success', `<span>Loaded live <code>drawer_spotlight.json</code> (${spotlightState.enabled ? 'LIVE' : 'HIDDEN'}).</span>`);
@@ -1456,9 +1739,13 @@
       el('tabBtnSpotlight').addEventListener('click', () => switchTab('spotlight'));
       el('spotlightMasterSwitch').addEventListener('click', () => { spotlightState.enabled = !spotlightState.enabled; renderSpotlightAll(); });
       el('spotlightSectionLabel').addEventListener('input', (e) => { spotlightState.section_label = e.target.value; renderSpotlightPreview(); el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2); });
-      el('spotlightAddPlayablesBtn').addEventListener('click', () => { if (spotlightState.items.length < 3) { spotlightState.items.push(makePlayablesItem()); renderSpotlightAll(); } });
-      el('spotlightAddExternalBtn').addEventListener('click', () => { if (spotlightState.items.length < 3) { spotlightState.items.push(makeExternalItem()); renderSpotlightAll(); } });
-      el('spotlightAddInternalBtn').addEventListener('click', () => { if (spotlightState.items.length < 3) { spotlightState.items.push(makeInternalItem()); renderSpotlightAll(); } });
+      el('spotlightMaxVisible').addEventListener('input', (e) => { spotlightState.max_visible_in_drawer = Number(e.target.value) || 3; renderSpotlightPreview(); el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2); });
+      el('spotlightRefreshTtl').addEventListener('input', (e) => { spotlightState.refresh_ttl_hours = Number(e.target.value) || 12; el('spotlightJsonOutput').textContent = JSON.stringify(buildExportManifest(), null, 2); });
+      el('spotlightAddPlayablesBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makePlayablesItem()); renderSpotlightAll(); } });
+      el('spotlightAddShowcaseBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makeShowcaseItem()); renderSpotlightAll(); } });
+      el('spotlightAddCatalogBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makeCatalogItem()); renderSpotlightAll(); } });
+      el('spotlightAddExternalBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makeExternalItem()); renderSpotlightAll(); } });
+      el('spotlightAddScheduledBtn').addEventListener('click', () => { if (spotlightState.items.length < 20) { spotlightState.items.push(makeScheduledItem()); renderSpotlightAll(); } });
       el('spotlightPreviewThemeBtn').addEventListener('click', () => { previewDark = !previewDark; renderSpotlightPreview(); });
       el('spotlightPreviewModeBtn').addEventListener('click', () => { previewSheetIdx = previewSheetIdx === null && spotlightState.items.length ? 0 : null; renderSpotlightPreview(); });
       el('spotlightLoadLiveBtn').addEventListener('click', spotlightLoadLive);
