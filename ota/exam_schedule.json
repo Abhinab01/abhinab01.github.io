@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 2026120501,
-  "updated_at": "2026-12-05T06:00:00Z",
+  "revision": 2026121101,
+  "updated_at": "2026-12-11T01:58:15.473Z",
   "exams": {
     "JEE_MAIN_MATHS": {
       "official_date": "2027-01-20",
@@ -9,7 +9,7 @@
       "label": "JEE Main 2027 (Session 1)",
       "is_confirmed": true,
       "source_url": "https://jeemain.nta.nic.in/",
-      "directive": "Session 1: Jan 20–24 & 28, 2027 (City: Dec 30, Admit: Jan 13) • Session 2: Apr 2–7, 2027 (Reg: Jan 5–Feb 3, Admit: Mar 25). Master Calculus, Algebra & Coordinate Geometry."
+      "directive": "Session 1: Jan 20–24 & 28, 2027 • Session 2: Apr 2–7, 2027. Master Calculus, Algebra & Coordinate Geometry."
     },
     "JEE_ADVANCED_MATHS": {
       "official_date": "2027-05-23",
