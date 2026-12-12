@@ -1,10 +1,16 @@
 {
-  "last_run_utc": "2026-12-11T19:00:20.374Z",
+  "last_run_utc": "2026-12-12T17:44:01.525Z",
   "revision": 2026121101,
   "total_exams": 26,
-  "healthy_sources": 26,
+  "healthy_sources": 25,
   "rolled_over": [],
   "auto_updated": [],
   "pending_review": [],
-  "errors": []
+  "errors": [
+    {
+      "examKey": "IRDAI_GRADE_A",
+      "url": "https://irdai.gov.in/careers",
+      "error": "HTTP 504"
+    }
+  ]
 }
