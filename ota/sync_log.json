@@ -1,16 +1,21 @@
 {
-  "last_run_utc": "2026-12-12T17:44:01.525Z",
+  "last_run_utc": "2026-12-13T17:00:42.783Z",
   "revision": 2026121101,
   "total_exams": 26,
-  "healthy_sources": 25,
+  "healthy_sources": 24,
   "rolled_over": [],
   "auto_updated": [],
   "pending_review": [],
   "errors": [
     {
-      "examKey": "IRDAI_GRADE_A",
-      "url": "https://irdai.gov.in/careers",
-      "error": "HTTP 504"
+      "examKey": "IBPS_PO",
+      "url": "https://www.ibps.in/index.php/crp-po-mt/",
+      "error": "read ECONNRESET"
+    },
+    {
+      "examKey": "Banking",
+      "url": "https://www.ibps.in/index.php/crp-po-mt/",
+      "error": "read ECONNRESET"
     }
   ]
 }
