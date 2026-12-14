@@ -1,8 +1,8 @@
 {
-  "last_run_utc": "2026-12-13T17:00:42.783Z",
+  "last_run_utc": "2026-12-14T18:32:48.041Z",
   "revision": 2026121101,
   "total_exams": 26,
-  "healthy_sources": 24,
+  "healthy_sources": 22,
   "rolled_over": [],
   "auto_updated": [],
   "pending_review": [],
@@ -10,12 +10,22 @@
     {
       "examKey": "IBPS_PO",
       "url": "https://www.ibps.in/index.php/crp-po-mt/",
-      "error": "read ECONNRESET"
+      "error": "Request timed out after 20000ms"
+    },
+    {
+      "examKey": "IBPS_CLERK",
+      "url": "https://www.ibps.in/index.php/clerical-cadre/",
+      "error": "Request timed out after 20000ms"
+    },
+    {
+      "examKey": "IBPS_RRB",
+      "url": "https://www.ibps.in/index.php/crp-rrb/",
+      "error": "Request timed out after 20000ms"
     },
     {
       "examKey": "Banking",
       "url": "https://www.ibps.in/index.php/crp-po-mt/",
-      "error": "read ECONNRESET"
+      "error": "Request timed out after 20000ms"
     }
   ]
 }
