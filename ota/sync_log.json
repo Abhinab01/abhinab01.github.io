@@ -1,17 +1,12 @@
 {
-  "last_run_utc": "2026-12-23T09:34:42.572Z",
+  "last_run_utc": "2026-12-24T09:50:48.647Z",
   "revision": 2026121101,
   "total_exams": 26,
-  "healthy_sources": 23,
+  "healthy_sources": 24,
   "rolled_over": [],
   "auto_updated": [],
   "pending_review": [],
   "errors": [
-    {
-      "examKey": "IFSCA_GRADE_A",
-      "url": "https://ifsca.gov.in/Career",
-      "error": "HTTP 503"
-    },
     {
       "examKey": "SSC",
       "url": "https://ssc.gov.in/api/general-website/portal/notice-boards?page=1&limit=20&contentType=notice-boards&key=createdAt&order=DESC&isAttachment=true&language=english&attributes=id,headline,examId,contentType,redirectUrl,startDate,endDate,language,createdAt",
