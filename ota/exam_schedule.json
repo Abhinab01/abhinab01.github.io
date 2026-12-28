@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 2026121101,
-  "updated_at": "2026-12-11T01:58:15.473Z",
+  "revision": 2026122801,
+  "updated_at": "2026-12-28T10:51:17.853Z",
   "exams": {
     "JEE_MAIN_MATHS": {
       "official_date": "2027-01-20",
@@ -90,10 +90,10 @@
       "directive": "Maximize speed-accuracy on core percentages, ratios & averages."
     },
     "SIDBI_GRADE_A": {
-      "official_date": "2026-12-27",
-      "next_cycle_date": "2027-12-26",
-      "label": "SIDBI Grade A 2026",
-      "is_confirmed": true,
+      "official_date": "2027-12-26",
+      "next_cycle_date": "2028-12-24",
+      "label": "SIDBI Grade A 2027",
+      "is_confirmed": false,
       "directive": "15 Qs in 15 min: drill high-speed Arithmetic, DI, Quadratic & Number Series with zero blind guesses."
     },
     "SEBI_GRADE_A": {
