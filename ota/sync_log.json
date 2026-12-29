@@ -1,15 +1,9 @@
 {
-  "last_run_utc": "2026-12-28T10:51:17.853Z",
+  "last_run_utc": "2026-12-29T10:26:09.310Z",
   "revision": 2026122801,
   "total_exams": 26,
   "healthy_sources": 24,
-  "rolled_over": [
-    {
-      "examKey": "SIDBI_GRADE_A",
-      "from": "2026-12-27",
-      "to": "2027-12-26"
-    }
-  ],
+  "rolled_over": [],
   "auto_updated": [],
   "pending_review": [],
   "errors": [
