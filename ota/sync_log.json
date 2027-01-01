@@ -1,11 +1,19 @@
 {
-  "last_run_utc": "2026-12-31T10:11:34.060Z",
+  "last_run_utc": "2027-01-01T10:41:55.057Z",
   "revision": 2026122801,
   "total_exams": 26,
   "healthy_sources": 24,
   "rolled_over": [],
   "auto_updated": [],
-  "pending_review": [],
+  "pending_review": [
+    {
+      "examKey": "Railways",
+      "detectedDate": "2027-02-02",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5TOTZNZWs5Rmdsd3o3cTd0TVF0NnFHRUM3dDY5Sjk5cjhrd1h0QkZXV2g4eE9WWFQ2anJBY0pkZUc5SzZ6WU91emZuSHY0MEhUR3o3aThmRHNfR1NFLXhZRDlqaHY1QjJWZEhwbkp0Q0JwbENEcVRkSlA3UQ?oc=5",
+      "snippet": "RRB ALP CBT 2 Exam Date 2026 Out for 2 and 3 Feb 2027, Check Schedule and Exam Pattern - Adda247 <a href=\"https://news.google.com/rss/articles/CBMie0FVX3lxTE5TOTZNZWs5Rmdsd3o3cTd0TVF0NnFHRUM3dD",
+      "confidence": "medium"
+    }
+  ],
   "errors": [
     {
       "examKey": "SSC",
